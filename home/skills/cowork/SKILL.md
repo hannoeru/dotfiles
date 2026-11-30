@@ -74,7 +74,7 @@ When the human asks for a team, that request covers the members, the worktrees, 
 
 ### 2. Track and collect
 
-- Wait with the host's blocking wait. Do not sleep or poll in a loop. Do useful checks while members work.
+- Wait the way the host file says. Do not sleep or poll in a loop. Do useful checks while members work.
 - **A settled state is not acceptance.** An idle or finished member only stopped. Check the report and the real output.
 - A member that is idle right after start has not finished a task. Count it as done only after the turn that the task started has ended.
 - A member that waits on a dialog, an approval, or a question is blocked. Read it. Questions about permissions or the human's decisions go to the human. Do not answer a member's dialog or approval yourself.
