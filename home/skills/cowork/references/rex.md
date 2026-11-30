@@ -31,25 +31,29 @@ async function turnEnd(sessionId, blockId, since, timeoutMs, readyMs = timeoutMs
   const deadline = start + timeoutMs;
   let exit = null;
   const exited = tools.rex_terminals_waitForExit({ sessionId, blockId, timeoutMs })
-    .then((r) => (r.timedOut ? new Promise(() => {}) : (exit = r.exit)));
+    .then((r) => (r.timedOut ? new Promise(() => {}) : (exit = r.exit, null)));
   let working = since?.state === "working";
-  while (Date.now() < deadline) {
+  let record = await status(sessionId, blockId);
+  while (true) {
     if (exit) return { timedOut: false, exit };
-    const record = await status(sessionId, blockId);
     if (record?.state === "working") working = true;
     else if (record && record.updatedAt !== since?.updatedAt && (working || record.state !== "idle")) {
       return { timedOut: false, state: record.state, kind: record.kind, msg: record.msg };
     }
-    if (!record && Date.now() - start >= readyMs) return { timedOut: true, ready: false };
-    await Promise.race([exited, tools.rex_events_waitFor({
-      sessionId, blockId, type: "program_status_changed", timeoutMs: Math.min(15000, Math.max(0, deadline - Date.now())),
+    const left = deadline - Date.now();
+    const ready = start + readyMs - Date.now();
+    if (!record && ready <= 0) return { timedOut: true, ready: false };
+    if (left <= 0) return { timedOut: true, ready: true };
+    const r = await Promise.race([exited, tools.rex_events_waitFor({
+      sessionId, blockId, type: "program_status_changed", timeoutMs: Math.min(60000, left, record ? left : ready),
     })]);
+    if (r?.timedOut || r?.event.payload.record.state === "working") record = await status(sessionId, blockId);
+    else if (r) record = r.event.payload.record;
   }
-  return { timedOut: true, ready: true };
 }
 ```
 
-- `turnEnd` reads the state after each event, and at least every 15 seconds. A state that changes between two events is not lost.
+- `turnEnd` takes the state from each event. It reads the state with `rex_terminals_programStatus` only at the start, after a `working` event, and when a wait passes 60 seconds with no event. The read after `working` finds a turn that ends at once, before the next wait listens. Any other change that comes while no wait listens is found at the 60-second read.
 - A state newer than `since` that is not `working` ends the turn, so a turn that ends before the wait starts still counts. A first `idle` from a new member does not.
 - For a new member, pass `readyMs` (one minute). Pi reports no state while it shows a startup question, such as whether to trust a new worktree.
 
