@@ -76,6 +76,9 @@ When the human asks for a team, that request covers the members, the worktrees, 
 
 - Wait the way the host file says. Do not sleep or poll in a loop. Do useful checks while members work.
 - **A settled state is not acceptance.** An idle or finished member only stopped. Check the report and the real output.
+- **A fresh member verifies.** For a change that matters, start a separate read-only member in a new pane to check the diff against the goal. The builder does not review its own work. A small change that its tests already check can skip this.
+- For a review task, start 3-4 parallel read-only reviewers with one focus each: correctness, security, tests, and UX when the change has a UI. One general reviewer misses what a focused one finds.
+- For best-of-N, use the pstack `/arena` skill, and only when tests or evals pick the winner. To stress-test a change or a design, use `/interrogate`: adversaries try to break it, and it keeps only the findings that a run proves.
 - A member that is idle right after start has not finished a task. Count it as done only after the turn that the task started has ended.
 - A member that waits on a dialog, an approval, or a question is blocked. Read it. Questions about permissions or the human's decisions go to the human. Do not answer a member's dialog or approval yourself.
 - To stop a member that you started and that runs the wrong work, interrupt it as the host file says, read it, and then send a corrected task.
@@ -122,6 +125,7 @@ After you accept a member's result, clean up only what you started, as the host 
 
 ## Parallel work
 
+- Split work only into parts that are truly independent. Give tightly dependent sequential steps and small bug fixes to one member.
 - Parallel members do not edit the same file.
 - Only the Commander writes the roster. Members report their own cwd, task, and status changes.
 - Each repository's AGENTS.md files hold its engineering rules. Point to them in the task. Do not copy them into TEAM.md.
