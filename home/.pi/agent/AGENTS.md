@@ -23,6 +23,7 @@ Work without human approval. Where a rule or a skill says to ask, pause, or wait
 - Test the real implementation, and state the expected behavior directly in each test.
 - Use valibot for schemas, unless a library requires zod.
 - Use pnpm, unless the project has an npm or yarn lockfile.
+- Use the `cf` CLI for Cloudflare tasks, not Wrangler. The `cf-cli` skill describes it.
 - Run the documented checks that apply to the change. If local checkers disagree, use the checker required by CI as the authority.
 - Infer completion or readiness only from an explicit condition: the process exits, or a polled completion or readiness check passes. Use timeouts only as safety limits for stuck commands, never fixed delays.
 - Commits are signed through 1Password. When signing fails, keep signing on, report the commit as blocked until 1Password is unlocked, and continue with other work.
