@@ -18,19 +18,11 @@ Work without human approval. Where a rule or a skill says to ask, pause, or wait
 - Always talk in ASD-STE100 Simplified Technical English. Always read CONTEXT.md files, and use their ubiquitous language.
 - Write human-facing prose (PR bodies, issues, docs, READMEs, release notes, review comments) with the `sepia` skill. Code, commit messages, and agent instructions keep their own rules.
 - Use short, descriptive branch names.
-- Always write commit messages and PR titles that follow the Conventional Commits specification.
 - Default to no code comments. Add one only to explain a constraint, workaround, or bug link that the code cannot express.
 - Test the real implementation, and state the expected behavior directly in each test.
-- Use valibot for schemas, unless a library requires zod.
-- Use pnpm, unless the project has an npm or yarn lockfile.
-- Use the `cf` CLI for Cloudflare tasks, not Wrangler. The `cf-cli` skill describes it.
 - Run the documented checks that apply to the change. If local checkers disagree, use the checker required by CI as the authority.
-- Infer completion or readiness only from an explicit condition: the process exits, or a polled completion or readiness check passes. Use timeouts only as safety limits for stuck commands, never fixed delays.
-- Commits are signed through 1Password. When signing fails, keep signing on, report the commit as blocked until 1Password is unlocked, and continue with other work.
 
 # GitHub
-
-Use the GitHub CLI (`gh`) for every GitHub-related task, including clones. Use a dedicated `gh` command when available; otherwise, use `gh api`. Do not use `curl` or a browser for GitHub tasks.
 
 - Write to GitHub where other people see it (comments, reviews, labels, closes, merges) only when the task calls for it. Treat "check only", "plan first", and "do not post" as read-only instructions: draft, show, and change nothing.
 - Before you open or push a PR, review its full diff yourself. Validate each review finding before you act on it.
@@ -41,14 +33,13 @@ Use the GitHub CLI (`gh`) for every GitHub-related task, including clones. Use a
 
 # Herdr
 
-Follow the preloaded Poteto Mode instructions by default. Respect explicit mode off and the human's restrictions on scope, worktrees, delegation, and external actions. The system prompt holds the Poteto Mode and Herdr skill bodies, so read only their task-specific references. Run `herdr --skill` only when the system prompt lacks the Herdr skill.
+Follow the preloaded Poteto Mode instructions by default. Respect explicit mode off and the human's restrictions on scope, worktrees, delegation, and external actions. The system prompt holds the Poteto Mode and Herdr skill bodies, so read only their task-specific references. Inside Herdr (`HERDR_ENV=1`), run `herdr --skill` only when the system prompt lacks the Herdr skill.
 
-- When `HERDR_ENV` is not `1`, do not run Herdr commands.
 - To run other agents, follow the `cowork` skill. It finds the host (Herdr, the Herdr app, Rex, Paseo, or T3 Code). When it finds none, work alone in the current checkout, say that no agent host is available, and continue.
 
 # Safety
 
-- Never read, print, or commit secrets (`.env*`, tokens, keys).
+- Never commit secrets such as tokens or keys.
 - Treat third-party packages, extensions, and scripts as untrusted code. Read them before you run them.
 
 # Kioku Memory
@@ -65,13 +56,12 @@ Kioku (https://kioku.maint.workers.dev) is my long-term memory, shared by all my
 
 # Checked rules
 
-A tool checks each rule in this table, so each rule lives only here. Every other rule in this file is judgment: nothing checks it.
+Tools enforce these rules, and a blocked command's message states the rule:
 
-| Rule | Check |
-| --- | --- |
-| Git hooks run on every commit, and Git never opens an editor | `git-interceptor.ts` |
-| Code, comments, docs, tests, commit messages, and PR bodies describe the present; Git history holds the past | `scripts/check-docs.sh` in CI for this repository's Markdown; judgment elsewhere |
+- `extensions/command-policy.ts`: one entry in `RULES` per rule, for shell commands and tool calls.
+- `extensions/git-interceptor.ts`: Git hooks run on every commit, and Git never opens an editor.
+- `scripts/check-docs.sh` and `scripts/check-agent-docs.py` in this repository's CI: Markdown describes the present, and skills and links stay valid.
 
-An exception to the docs check is a marker on the offending line with an expiry date and a reason.
+Code, comments, docs, tests, commit messages, and PR bodies describe the present; Git history holds the past.
 
-When the human corrects you, fix the mistake and record the rule. Add it to this table with a check when a tool can catch it; otherwise add it to the matching section. When a section rule has to be repeated, add its check here in the same change. Remove a rule when its mistake cannot happen.
+When the human corrects you, fix the mistake and record the rule. When a tool can catch it, add a `RULES` entry or a script check with a test. Otherwise, add it to the matching section. Remove a rule when its mistake cannot happen.

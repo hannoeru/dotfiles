@@ -16,6 +16,7 @@ const instructions = "# Poteto mode\nUse Poteto Mode by default.\n\n# Herdr\nApp
 let root: string;
 let agentDir: string;
 let cwd: string;
+let globalAgents: string;
 
 beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), "pi-preloaded-skills-"));
@@ -24,7 +25,8 @@ beforeEach(async () => {
 	await mkdir(agentDir);
 	await mkdir(join(cwd, ".pi"), { recursive: true });
 	await writeFile(join(agentDir, "APPEND_SYSTEM.md"), `${instructions}\n`);
-	await writeFile(join(agentDir, "AGENTS.md"), await readFile(new URL("../AGENTS.md", import.meta.url), "utf8"));
+	globalAgents = await readFile(new URL("../AGENTS.md", import.meta.url), "utf8");
+	await writeFile(join(agentDir, "AGENTS.md"), globalAgents);
 	vi.stubEnv("PI_CODING_AGENT_DIR", agentDir);
 });
 
@@ -71,6 +73,6 @@ test.each([
 		expect(systemPromptOptions.appendSystemPrompt).toContain("Keep the CLI instructions.");
 		expect(systemPromptOptions.sections.other_extension).toBe("Keep the other extension instructions.");
 		if (projectAppend) expect(systemPromptOptions.appendSystemPrompt.includes(projectAppend)).toBe(trusted);
-		expect(systemPromptOptions.contextFiles.some(({ content }) => content.includes("Use the GitHub CLI (`gh`)"))).toBe(true);
+		expect(systemPromptOptions.contextFiles.some(({ content }) => content.trim() === globalAgents.trim())).toBe(true);
 	}
 });
