@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { positionals, programCalls } from "../extensions/shell/commands.ts";
+import { EXPANSION, positionals, programCalls } from "../extensions/shell/commands.ts";
 
 const programs = (script: string) => programCalls(script).map(({ program, args }) => [program, ...args].join(" "));
 
@@ -45,6 +45,37 @@ describe("programCalls", () => {
 		["find . -name x", ["find . -name x"]],
 	])("reads the commands inside %j", (script, expected) => {
 		expect(programs(script)).toEqual(expected);
+	});
+});
+
+describe("expansions, loops, scopes, and redirects", () => {
+	test.each([
+		['echo "$(git push)"', ["echo " + EXPANSION + "$(git push)", "git push"]],
+		['echo "`git push`"', ["echo " + EXPANSION + "`git push`", "git push"]],
+		['echo "a $(b "$(c)")"', ["echo a " + EXPANSION + '$(b "$(c)")', "b " + EXPANSION + "$(c)", "c"]],
+		["echo `git push`", ["echo", "git push"]],
+		["cat > out.txt <<EOF\nx\nEOF", ["cat"]],
+		["git commit -m x 2>&1 -n", ["git commit -m x 2 -n"]],
+		["cat < in.txt", ["cat in.txt"]],
+	])("reads %j", (script, expected) => {
+		expect(programs(script)).toEqual(expected);
+	});
+
+	test("marks shell-expanded text but not single-quoted text", () => {
+		const [quoted, single] = programCalls("echo \"$HOME\" '$HOME'")[0].args;
+		expect(quoted).toBe(EXPANSION + "$HOME");
+		expect(single).toBe("$HOME");
+	});
+
+	test("marks calls inside a loop body", () => {
+		const loop = (script: string) => programCalls(script).map(({ program, inLoop }) => `${program}:${inLoop}`);
+		expect(loop("until a; do b; done; c")).toEqual(["a:false", "b:true", "c:false"]);
+		expect(loop("sh -c 'while a; do b; done'")).toEqual(["sh:false", "a:false", "b:true"]);
+	});
+
+	test("gives each subshell its own scope", () => {
+		const scopes = programCalls("a; (b; (c)); d; $(e)").map(({ program, scope }) => `${program}${scope}`);
+		expect(scopes).toEqual(["a", "b/0", "c/0/1", "d", "e/2"]);
 	});
 });
 
