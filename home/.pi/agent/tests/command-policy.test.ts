@@ -90,44 +90,69 @@ describe("github-cli", () => {
 });
 
 describe("cloudflare-cli", () => {
-	test.each([
-		"wrangler deploy",
-		"npx wrangler kv namespace list",
-		"npx -y wrangler@4 whoami",
-		"bunx wrangler deploy",
-		"pnpm dlx wrangler@4 whoami",
-		"pnpm wrangler dev",
-		"pnpm --filter web wrangler deploy",
-		"pnpm -C web wrangler deploy",
-		"yarn wrangler deploy",
-		"npm exec wrangler -- deploy",
-	])("blocks %s outside a Wrangler project", async (command) => {
-		expect(await bash(command)).toEqual(blockedBy("cloudflare-cli"));
-	});
-
-	test("blocks Wrangler in a cf project", async () => {
-		const dir = files("cf", { "cloudflare.config.ts": "", "wrangler.toml": "" });
-		expect(await bash("npx wrangler deploy", dir)).toEqual(blockedBy("cloudflare-cli"));
+	const wranglerProject = () => files("app", { "wrangler.jsonc": "{}", "server/x.ts": "", "migrations/0001.sql": "" });
+	const blockedWith = (equivalent: string) => ({
+		block: true,
+		reason: expect.stringMatching(new RegExp(`^BLOCKED \\(cloudflare-cli\\): Run \`${equivalent.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\` instead\\. Use the \`cf\` CLI`)),
 	});
 
 	test.each([
-		"npx wrangler tail my-worker",
-		"npx wrangler secret put API_KEY --name my-worker",
-	])("allows %s, which cf lacks", async (command) => {
-		expect(await bash(command)).toBeUndefined();
+		["wrangler deploy", "cf deploy"],
+		["npx wrangler dev", "cf dev"],
+		["pnpm exec wrangler types --env-interface CloudflareEnv", "cf workers types"],
+		["bunx wrangler versions upload", "cf workers versions create"],
+		["yarn wrangler triggers deploy", "cf workers triggers deploy"],
+		["npx wrangler tail my-worker", "cf observability tail --worker <WORKER> (turn on Workers Logs for the Worker first)"],
+		["npx wrangler secret put API_KEY --name my-worker", "cf workers secrets update <NAME> --worker <WORKER>"],
+		["wrangler secret list", "cf workers secrets list --worker <WORKER>"],
+		["pnpm exec wrangler d1 migrations apply db --remote --env prod", "cf d1 migrations apply <DATABASE_ID> --dir migrations (for the local database of a Wrangler project, add --local --persist-to .wrangler/state)"],
+		["npx wrangler d1 execute db --command 'select 1'", "cf d1 query <DATABASE_ID> --sql <SQL> (remote), or cf d1 raw <DATABASE_ID> --local --persist-to .wrangler/state (local)"],
+		["npx -y wrangler@4 kv namespace list", "cf kv namespaces"],
+		["pnpm --filter web wrangler r2 bucket create b", "cf r2 buckets"],
+		["npm exec wrangler -- whoami", "cf whoami"],
+		["pnpm dlx wrangler@4 rollback", "cf workers deployments create"],
+		["wrangler --env prod deploy", "cf deploy"],
+		["npx wrangler -c wrangler.jsonc kv namespace list", "cf kv namespaces"],
+	])("blocks %s and names %s", async (command, equivalent) => {
+		expect(await bash(command)).toEqual(blockedWith(equivalent));
+	});
+
+	test("points an unmapped subcommand to cf cli search", async () => {
+		expect(await bash("wrangler hyperdrive list")).toEqual({
+			block: true,
+			reason: expect.stringMatching(/^BLOCKED \(cloudflare-cli\): Find the `cf` command with `cf cli search "<task>"`\. /),
+		});
 	});
 
 	test.each([
 		"pnpm exec wrangler types --env-interface CloudflareEnv",
-		"npx wrangler dev",
-		"pnpm exec wrangler d1 migrations apply db --local",
-		"wrangler deploy",
-	])("allows %s in a Wrangler project", async (command) => {
-		const dir = files("app", { "wrangler.jsonc": "{}", "server/x.ts": "" });
-		expect(await bash(command, join(dir, "server"))).toBeUndefined();
+		"npx wrangler dev .output/server/index.mjs --assets .output/public",
+		"wrangler build",
+		"wrangler deploy --env preview",
+		"npx wrangler versions upload",
+		"wrangler triggers deploy",
+	])("allows the project command %s in a Wrangler project", async (command) => {
+		expect(await bash(command, join(wranglerProject(), "server"))).toBeUndefined();
 	});
 
-	test.each(["cf kv namespace list", "pnpm run deploy", "cat wrangler.toml", "grep -r wrangler .", "echo wrangler"])("allows %s", async (command) => {
+	test.each([
+		["pnpm exec wrangler d1 migrations apply db --local", "cf d1 migrations apply"],
+		["npx wrangler tail my-worker", "cf observability tail"],
+		["npx wrangler secret put API_KEY", "cf workers secrets update"],
+	])("blocks the resource command %s in a Wrangler project", async (command, equivalent) => {
+		expect(await bash(command, wranglerProject())).toMatchObject({ reason: expect.stringContaining(`Run \`${equivalent}`) });
+	});
+
+	test("blocks project commands in a cf project", async () => {
+		const dir = files("cf", { "cloudflare.config.ts": "", "wrangler.jsonc": "{}" });
+		expect(await bash("npx wrangler deploy", dir)).toEqual(blockedWith("cf deploy"));
+	});
+
+	test.each(["npx wrangler d1 export db --output dump.sql", "wrangler d1 export db --remote --output x.sql"])("allows %s, which cf lacks", async (command) => {
+		expect(await bash(command)).toBeUndefined();
+	});
+
+	test.each(["cf kv namespaces list", "pnpm run deploy", "pnpm run cf-typegen", "cat wrangler.jsonc", "grep -r wrangler .", "echo wrangler", "npx wrangler --version", "npx wrangler --version 2>&1"])("allows %s", async (command) => {
 		expect(await bash(command)).toBeUndefined();
 	});
 });

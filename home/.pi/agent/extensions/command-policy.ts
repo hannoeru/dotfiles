@@ -10,7 +10,7 @@ export type Call = ProgramCall & { cwd: string };
 export type Rule = {
 	id: string;
 	rule: string;
-	call?: (call: Call) => boolean;
+	call?: (call: Call) => boolean | string;
 	tool?: (event: ToolCallEvent) => boolean;
 };
 
@@ -46,7 +46,48 @@ const WRANGLER_RUNNERS: Record<string, { options: Set<string>; via?: Set<string>
 	bun: { options: new Set(["--cwd"]), via: new Set(["x"]) },
 };
 const WRANGLER_CONFIGS = ["wrangler.json", "wrangler.jsonc", "wrangler.toml"];
-const WRANGLER_ONLY = new Set(["tail", "secret"]);
+const WRANGLER_VALUE_OPTIONS = new Set(["-c", "--config", "-e", "--env", "--name", "--cwd", "--env-file", "--persist-to", "--assets", "--port", "--ip", "--outdir", "--outfile", "--message", "--tag", "--command", "--file", "--binding"]);
+const WRANGLER_PROJECT_COMMANDS: Record<string, string> = {
+	dev: "cf dev",
+	build: "cf build",
+	deploy: "cf deploy",
+	publish: "cf deploy",
+	types: "cf workers types",
+	"versions upload": "cf workers versions create",
+	"triggers deploy": "cf workers triggers deploy",
+};
+const WRANGLER_WITHOUT_CF = new Set(["d1 export"]);
+const WRANGLER_TO_CF: Record<string, string> = {
+	tail: "cf observability tail --worker <WORKER> (turn on Workers Logs for the Worker first)",
+	"secret put": "cf workers secrets update <NAME> --worker <WORKER>",
+	"secret delete": "cf workers secrets delete <NAME> --worker <WORKER>",
+	"secret list": "cf workers secrets list --worker <WORKER>",
+	"secret bulk": "cf workers secrets bulk-edit --worker <WORKER>",
+	"d1 migrations apply": "cf d1 migrations apply <DATABASE_ID> --dir migrations (for the local database of a Wrangler project, add --local --persist-to .wrangler/state)",
+	"d1 migrations list": "cf d1 migrations list <DATABASE_ID> --dir migrations",
+	"d1 migrations create": "cf d1 migrations create <MESSAGE> --dir migrations",
+	"d1 execute": "cf d1 query <DATABASE_ID> --sql <SQL> (remote), or cf d1 raw <DATABASE_ID> --local --persist-to .wrangler/state (local)",
+	"d1 list": "cf d1 list",
+	"d1 create": "cf d1 create",
+	"d1 delete": "cf d1 delete <DATABASE_ID>",
+	"d1 info": "cf d1 get <DATABASE_ID>",
+	"d1 time-travel": "cf d1 time-travel",
+	"kv namespace": "cf kv namespaces",
+	"kv key": "cf kv keys",
+	"kv bulk": "cf kv keys bulk-put or cf kv keys bulk-delete",
+	"r2 bucket": "cf r2 buckets",
+	"r2 object": "cf r2 objects",
+	queues: "cf queues",
+	"versions list": "cf workers versions list",
+	"versions view": "cf workers versions get <VERSION_ID>",
+	"versions deploy": "cf workers deployments create",
+	deployments: "cf workers deployments",
+	rollback: "cf workers deployments create",
+	delete: "cf workers delete <WORKER>",
+	whoami: "cf whoami",
+	login: "cf auth login",
+	logout: "cf auth logout",
+};
 
 const literal = (word: string) => !word.includes(EXPANSION);
 const optionValue = (args: string[], names: string[]) => {
@@ -99,7 +140,8 @@ function wranglerUse({ program, args, cwd }: Call) {
 	const start = runner.via?.has(words[0]) ? 1 : 0;
 	if (!/^wrangler(?:@.*)?$/.test(words[start] ?? "") || (program === "npm" && start === 0)) return undefined;
 	const dirOption = optionValue(args, ["-C", "--dir", "--cwd", "--prefix"]);
-	return { rest: args.slice(args.indexOf(words[start]) + 1), dir: dirOption ? resolve(cwd, dirOption) : cwd };
+	const rest = args.slice(args.indexOf(words[start]) + 1);
+	return { rest: rest[0] === "--" ? rest.slice(1) : rest, dir: dirOption ? resolve(cwd, dirOption) : cwd };
 }
 
 function inWranglerProject(dir: string) {
@@ -182,12 +224,18 @@ export const RULES: Rule[] = [
 	},
 	{
 		id: "cloudflare-cli",
-		rule: "Use the `cf` CLI for Cloudflare. Wrangler runs only in a Wrangler project (a directory or parent with wrangler.json, wrangler.jsonc, or wrangler.toml and no cloudflare.config.ts), and for `wrangler tail` and `wrangler secret`, which `cf` lacks. The `cf-cli` skill lists the `cf` commands.",
+		rule: "Use the `cf` CLI for Cloudflare, not Wrangler. Wrangler runs only for what `cf` cannot do: `dev`, `build`, `deploy`, `types`, `versions upload`, and `triggers deploy` in a Wrangler project (wrangler.json, wrangler.jsonc, or wrangler.toml in this directory or a parent, and no cloudflare.config.ts), because `cf` runs project commands only after `cf migrate`; and `d1 export`. `pnpm run` of a project script stays allowed. Sources: https://developers.cloudflare.com/cf/wrangler/ and https://developers.cloudflare.com/cf/wrangler/reference/ (cf 1.0.0-rc.7).",
 		call: (call) => {
 			const use = wranglerUse(call);
 			if (!use) return false;
-			const [subcommand] = positionals(use.rest, new Set());
-			return !WRANGLER_ONLY.has(subcommand) && !inWranglerProject(use.dir);
+			const words = positionals(use.rest, WRANGLER_VALUE_OPTIONS);
+			if (words.length === 0) return false;
+			const paths = [3, 2, 1].map((n) => words.slice(0, n).join(" "));
+			if (paths.some((path) => WRANGLER_WITHOUT_CF.has(path))) return false;
+			const project = paths.map((path) => WRANGLER_PROJECT_COMMANDS[path]).find(Boolean);
+			if (project && inWranglerProject(use.dir)) return false;
+			const equivalent = project ?? paths.map((path) => WRANGLER_TO_CF[path]).find(Boolean);
+			return equivalent ? `Run \`${equivalent}\` instead.` : 'Find the `cf` command with `cf cli search "<task>"`.';
 		},
 	},
 	{
@@ -256,17 +304,26 @@ export function callsWithCwd(script: string, cwd: string): Call[] {
 	});
 }
 
-export function violation(event: ToolCallEvent, cwd: string): Rule | undefined {
+export type Violation = { rule: Rule; detail?: string };
+
+export function violation(event: ToolCallEvent, cwd: string): Violation | undefined {
 	if (event.toolName === "bash" && typeof event.input.command === "string") {
 		const calls = callsWithCwd(event.input.command, cwd);
-		return RULES.find((rule) => calls.some((call) => rule.call?.(call)));
+		for (const rule of RULES) {
+			for (const call of calls) {
+				const verdict = rule.call?.(call);
+				if (verdict) return { rule, detail: typeof verdict === "string" ? verdict : undefined };
+			}
+		}
+		return undefined;
 	}
-	return RULES.find((rule) => rule.tool?.(event));
+	const rule = RULES.find((candidate) => candidate.tool?.(event));
+	return rule && { rule };
 }
 
 export default function (pi: ExtensionAPI) {
 	pi.on("tool_call", (event, ctx) => {
 		const broken = violation(event, ctx.cwd);
-		if (broken) return { block: true, reason: `BLOCKED (${broken.id}): ${broken.rule}` };
+		if (broken) return { block: true, reason: `BLOCKED (${broken.rule.id}): ${broken.detail ? `${broken.detail} ` : ""}${broken.rule.rule}` };
 	});
 }
