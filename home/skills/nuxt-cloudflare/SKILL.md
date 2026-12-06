@@ -108,9 +108,11 @@ Nuxt's generated server tsconfig only includes `server/**/*`, so a root `.d.ts` 
 
 ## Develop and deploy
 
+This project keeps its configuration in `wrangler.jsonc`, so Wrangler runs the project commands: `types`, `dev`, `build`, and `deploy`. `cf` runs those only in a project that has `cloudflare.config.ts`. Use `cf` for every other Cloudflare task, such as D1, R2, KV, secrets, and logs.
+
 - `nuxt dev` reads `wrangler.jsonc` through Miniflare's `getPlatformProxy()`, so local bindings work with no proxy step; state persists in `.wrangler/state/v3`. Secrets go in `.dev.vars` (gitignored).
 - To test the production build: `pnpm build` then `npx wrangler dev .output/server/index.mjs --assets .output/public` (or `wrangler dev --env preview --local`).
-- Apply D1 migrations explicitly — `wrangler deploy` does not run them: `pnpm exec wrangler d1 migrations apply <db> --remote --env <env>`.
+- Apply D1 migrations explicitly — `wrangler deploy` does not run them: `cf d1 migrations apply <DATABASE_ID> --dir migrations`. `<DATABASE_ID>` is the `database_id` of the target environment in `wrangler.jsonc`. For the local database that `nuxt dev` reads, add `--local --persist-to .wrangler/state`.
 - In CI, fail on type drift: run `wrangler types --check` before `pnpm typecheck`; regenerate after any `wrangler.jsonc` change.
 
 ## Reference
