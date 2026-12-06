@@ -41,7 +41,8 @@ pnpm typecheck
 
 ## Extensions
 
-- `agent/extensions/shell/commands.ts` parses shell commands for `git-interceptor.ts`, and `agent/extensions/shell/git.ts` holds the Git options that it reads. The `shell` directory has no `index.ts`, so Pi does not load it as an extension.
+- `agent/extensions/shell/commands.ts` parses shell commands for `git-interceptor.ts` and `command-policy.ts`, and `agent/extensions/shell/git.ts` holds the Git options that it reads. The `shell` directory has no `index.ts`, so Pi does not load it as an extension.
+- `agent/extensions/command-policy.ts` blocks shell commands and tool calls that break a rule in its `RULES` table, and returns the rule as the reason. It reuses the parser in `shell/`.
 - `agent/extensions/git-interceptor.ts` prevents Git commands from opening an interactive editor and blocks Git hook bypass flags.
 - `agent/extensions/handoff.ts` creates a focused prompt for a new Pi session.
 - `agent/extensions/go.ts` adds `/go` to resume the agent loop without sending any new prompt text to the model.

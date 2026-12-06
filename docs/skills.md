@@ -33,17 +33,7 @@ from the source of the installed `worktrunk` package, at `skills/worktrunk` and
 [`modules/home/programs/worktrunk.nix`](../modules/home/programs/worktrunk.nix)
 installs, and they update with `nixpkgs`, not with a skill input.
 
-Repository skills linked from `home/skills`:
-
-| Category path | Directory |
-| --- | --- |
-| `Workflow/analyze-issue` | `home/skills/analyze-issue` |
-| `Workflow/create-pr` | `home/skills/create-pr` |
-| `Workflow/deslop` | `home/skills/deslop` |
-| `Workflow/review-pr` | `home/skills/review-pr` |
-| `Workflow/wrap-up` | `home/skills/wrap-up` |
-| `Terminal/cowork` | `home/skills/cowork` |
-| `Vue & Nuxt/nuxt-cloudflare` | `home/skills/nuxt-cloudflare` |
+Repository skills are directories in `home/skills`. `scripts/check-agent-docs.py` fails when one is missing from `skills.nix`.
 
 Home Manager does not install `~/.pi/agent/prompts`.
 

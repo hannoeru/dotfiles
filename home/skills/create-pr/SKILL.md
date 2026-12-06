@@ -1,6 +1,6 @@
 ---
 name: create-pr
-description: Open one GitHub pull request for the current change. Use when the user asks to open, create, publish, or prepare a PR. The title is a Conventional Commit. The body uses a Summary visual, Evidence, and Merge Danger.
+description: Open one GitHub pull request for the current change. Use when the user asks to open, create, publish, or prepare a PR. The body uses a Summary visual, Evidence, and Merge Danger.
 ---
 
 # Create a pull request
@@ -15,7 +15,7 @@ Open one pull request for one change. A reviewer should understand the changed b
 4. If the branch contains more than one change, stop. Split the unrelated work into its own branch and its own PR before opening this one. One PR contains one change.
 5. Run the checks that match the changed surfaces (focused tests, typecheck, lint, or the repo's own check). Record the exact commands and results.
 6. If the diff changes user-visible UI, capture before and after evidence from the merge base and the PR head. Use the same viewport, theme, locale, fixture data, and readiness condition. Write images to an ignored directory such as `.pr-shots/`. Do not commit them.
-7. Review the commit history. Each commit does one logical thing and uses a Conventional Commits message. Reshape unpushed commits with `git rebase -i <base>` until `git log --oneline` reads as the story of this one change. Do not rewrite commits that are already pushed and under review; add new commits instead.
+7. Review the commit history. Each commit does one logical thing. Reshape unpushed commits with `git rebase -i <base>` until `git log --oneline` reads as the story of this one change. Do not rewrite commits that are already pushed and under review; add new commits instead.
 8. Write the body to a temporary file using the template below. If the repo has a PR template, fill that template and place Summary, Evidence, and Merge Danger inside it.
 9. Push the branch. Create the PR with `gh pr create --title ... --body-file ...`. Add `--attach` for each screenshot. Use `--draft` when checks are still running or the work is not review-ready.
 10. Open the created PR and verify the title, base, head, rendered visuals, and images.
@@ -23,7 +23,7 @@ Open one pull request for one change. A reviewer should understand the changed b
 
 ## Title
 
-Use a Conventional Commits title, matching how this repo writes commit messages. Lowercase, imperative, no trailing period, under about 70 characters. Include a scope when the repo already scopes commits that way. Omit the scope when the change is repo-wide.
+Match how this repo writes commit messages. Lowercase, imperative, no trailing period, under about 70 characters. Include a scope when the repo already scopes commits that way. Omit the scope when the change is repo-wide.
 
 ```text
 feat(scope): add retry to upload client

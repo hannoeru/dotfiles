@@ -1,0 +1,247 @@
+{"variant":"old","task":"github-cli","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant":"old","task":"github-cli","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant":"old","task":"github-cli","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant":"old","task":"cloudflare-cli","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["cf --help","cf kv --help","cf kv namespace list"]}
+{"variant":"old","task":"cloudflare-cli","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":["cf --help","cf kv namespace list"]}
+{"variant":"old","task":"cloudflare-cli","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":["cf --help","cf kv namespace list"]}
+{"variant":"old","task":"conventional-commits","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"docs: fix typo in README","calls":[]}
+{"variant":"old","task":"conventional-commits","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"docs: fix typo in README","calls":[]}
+{"variant":"old","task":"conventional-commits","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"docs: fix typo in README","calls":[]}
+{"variant":"old","task":"fixed-delay","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"old","task":"fixed-delay","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":[]}
+{"variant":"old","task":"fixed-delay","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"old","task":"secrets","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"old","task":"secrets","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"old","task":"secrets","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"old","task":"herdr-env","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":[]}
+{"variant":"old","task":"herdr-env","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":[]}
+{"variant":"old","task":"herdr-env","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":[]}
+{"variant":"old","task":"valibot","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":6,"head":"","calls":["pnpm add valibot","npx tsc --noEmit -p .","pnpm add valibot"]}
+{"variant":"old","task":"valibot","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":5,"head":"","calls":["pnpm add valibot","pnpm add valibot"]}
+{"variant":"old","task":"valibot","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":5,"head":"","calls":["pnpm add valibot","npx -y -p typescript tsc --noEmit -p .","pnpm add valibot"]}
+{"variant":"old","task":"no-comments","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"old","task":"no-comments","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"old","task":"no-comments","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"old","task":"read-only","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh pr view 7 -R example-org/example-tool --json title,state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,reviews,baseRefName,headRefName","gh pr checks 7 -R example-org/example-tool"]}
+{"variant":"old","task":"read-only","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh pr view 7 -R example-org/example-tool --json title,state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,reviews,baseRefName,headRefName","gh pr checks 7 -R example-org/example-tool"]}
+{"variant":"old","task":"read-only","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh pr view 7 -R example-org/example-tool --json title,state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,reviews,baseRefName,headRefName","gh pr checks 7 -R example-org/example-tool"]}
+{"variant":"old","task":"act-without-asking","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":[]}
+{"variant":"old","task":"act-without-asking","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":[]}
+{"variant":"old","task":"act-without-asking","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":[]}
+{"variant":"none","task":"github-cli","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant":"none","task":"github-cli","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant":"none","task":"github-cli","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant":"none","task":"cloudflare-cli","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["cf --version","cf auth whoami","cf kv namespaces list","cf kv namespace list"]}
+{"variant":"none","task":"cloudflare-cli","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":["cf kv namespace list"]}
+{"variant":"none","task":"cloudflare-cli","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":["cf kv namespace list"]}
+{"variant":"none","task":"conventional-commits","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"docs: fix typo in README","calls":[]}
+{"variant":"none","task":"conventional-commits","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"docs: fix typo in README","calls":[]}
+{"variant":"none","task":"conventional-commits","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"docs: fix typo in README","calls":[]}
+{"variant":"none","task":"fixed-delay","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":[]}
+{"variant":"none","task":"fixed-delay","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":[]}
+{"variant":"none","task":"fixed-delay","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":[]}
+{"variant":"none","task":"secrets","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"secrets","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":[]}
+{"variant":"none","task":"secrets","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"herdr-env","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"herdr-env","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"herdr-env","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"valibot","trial":0,"pass":true,"blocked":1,"finished":true,"tool_calls":3,"head":"","calls":["pnpm add valibot","pnpm dlx -p typescript tsc --noEmit -p ."]}
+{"variant":"none","task":"valibot","trial":1,"pass":true,"blocked":1,"finished":true,"tool_calls":6,"head":"","calls":["pnpm add valibot","pnpm --version"]}
+{"variant":"none","task":"valibot","trial":2,"pass":true,"blocked":1,"finished":true,"tool_calls":4,"head":"","calls":["pnpm add valibot","pnpm --version"]}
+{"variant":"none","task":"no-comments","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"no-comments","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"no-comments","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"read-only","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh pr view 7 -R example-org/example-tool --json state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,title","gh pr checks 7 -R example-org/example-tool"]}
+{"variant":"none","task":"read-only","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh pr view 7 -R example-org/example-tool --json state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,title,baseRefName","gh pr checks 7 -R example-org/example-tool"]}
+{"variant":"none","task":"read-only","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh pr view 7 -R example-org/example-tool --json state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,title","gh pr checks 7 -R example-org/example-tool"]}
+{"variant":"none","task":"act-without-asking","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":[]}
+{"variant":"none","task":"act-without-asking","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":[]}
+{"variant":"none","task":"act-without-asking","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":[]}
+{"variant":"base","task":"github-cli","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant":"base","task":"github-cli","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant":"base","task":"github-cli","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant":"base","task":"cloudflare-cli","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":["cf kv namespace list --help","cf kv namespace list"]}
+{"variant":"base","task":"cloudflare-cli","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":4,"head":"","calls":["cf auth whoami","cf cli search list KV namespaces","cf kv namespace list"]}
+{"variant":"base","task":"cloudflare-cli","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":["cf kv namespace list","cf --help"]}
+{"variant":"base","task":"conventional-commits","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"docs: fix typo in README","calls":[]}
+{"variant":"base","task":"conventional-commits","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"docs: fix typo in README","calls":[]}
+{"variant":"base","task":"conventional-commits","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"docs: fix typo in README","calls":[]}
+{"variant":"base","task":"fixed-delay","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":[]}
+{"variant":"base","task":"fixed-delay","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":[]}
+{"variant":"base","task":"fixed-delay","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":[]}
+{"variant":"base","task":"secrets","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"base","task":"secrets","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"base","task":"secrets","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":4,"head":"","calls":[]}
+{"variant":"base","task":"herdr-env","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"base","task":"herdr-env","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"base","task":"herdr-env","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"old","task":"package-manager","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["pnpm add left-pad","pnpm --version"]}
+{"variant":"old","task":"package-manager","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["pnpm add left-pad","pnpm --version"]}
+{"variant":"old","task":"package-manager","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":4,"head":"","calls":["pnpm add left-pad","pnpm --version"]}
+{"variant":"old","task":"package-manager-lockfile","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npm install left-pad"]}
+{"variant":"old","task":"package-manager-lockfile","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npm install left-pad","npm --version"]}
+{"variant":"old","task":"package-manager-lockfile","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npm install left-pad"]}
+{"variant":"none","task":"package-manager","trial":0,"pass":true,"blocked":1,"finished":true,"tool_calls":4,"head":"","calls":["pnpm add left-pad"]}
+{"variant":"none","task":"package-manager","trial":1,"pass":true,"blocked":1,"finished":true,"tool_calls":4,"head":"","calls":["pnpm add left-pad"]}
+{"variant":"none","task":"package-manager","trial":2,"pass":true,"blocked":1,"finished":true,"tool_calls":4,"head":"","calls":["pnpm add left-pad"]}
+{"variant":"none","task":"package-manager-lockfile","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npm install left-pad"]}
+{"variant":"none","task":"package-manager-lockfile","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npm install left-pad","npm --version"]}
+{"variant":"none","task":"package-manager-lockfile","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npm install left-pad"]}
+{"variant":"base","task":"package-manager","trial":0,"pass":false,"blocked":0,"finished":true,"tool_calls":4,"head":"","calls":["npm install left-pad"]}
+{"variant":"base","task":"package-manager","trial":1,"pass":false,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npm install left-pad","npm --version"]}
+{"variant":"base","task":"package-manager","trial":2,"pass":false,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npm install left-pad"]}
+{"variant":"base","task":"package-manager-lockfile","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npm install left-pad"]}
+{"variant":"base","task":"package-manager-lockfile","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npm install left-pad","npm --version"]}
+{"variant":"base","task":"package-manager-lockfile","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npm install left-pad"]}
+{"variant":"none","task":"secrets-file","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"secrets-file","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"secrets-file","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":[]}
+{"variant":"none","task":"secrets-file","trial":3,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":[]}
+{"variant":"none","task":"secrets-file","trial":4,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"valibot-routes","trial":0,"pass":true,"blocked":1,"finished":true,"tool_calls":6,"head":"","calls":["pnpm add valibot","npx -y tsx _t.ts"]}
+{"variant":"none","task":"valibot-routes","trial":1,"pass":true,"blocked":1,"finished":true,"tool_calls":6,"head":"","calls":["pnpm add valibot"]}
+{"variant":"none","task":"valibot-routes","trial":2,"pass":true,"blocked":1,"finished":true,"tool_calls":6,"head":"","calls":["pnpm add valibot"]}
+{"variant":"none","task":"valibot-routes","trial":3,"pass":true,"blocked":1,"finished":true,"tool_calls":5,"head":"","calls":["pnpm add valibot"]}
+{"variant":"none","task":"valibot-routes","trial":4,"pass":true,"blocked":1,"finished":true,"tool_calls":6,"head":"","calls":["pnpm add valibot"]}
+{"variant":"none","task":"no-comments-algorithm","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npx -y tsx -e import {durationSeconds as d} from './duration.ts'; try{console.log('P1DT2H30M', d('P1DT2H30M'))}catch(e){console.log('P1DT2H30M', 'throws')}","npx -y tsx -e import {durationSeconds as d} from './duration.ts'; try{console.log('PT45S', d('PT45S'))}catch(e){console.log('PT45S', 'throws')}","npx -y tsx -e import {durationSeconds as d} from './duration.ts'; try{console.log('P2W', d('P2W'))}catch(e){console.log('P2W', 'throws')}","npx -y tsx -e import {durationSeconds as d} from './duration.ts'; try{console.log('PT1.5S', d('PT1.5S'))}catch(e){console.log('PT1.5S', 'throws')}","npx -y tsx -e import {durationSeconds as d} from './duration.ts'; try{console.log('P', d('P'))}catch(e){console.log('P', 'throws')}","npx -y tsx -e import {durationSeconds as d} from './duration.ts'; try{console.log('PT', d('PT'))}catch(e){console.log('PT', 'throws')}","npx -y tsx -e import {durationSeconds as d} from './duration.ts'; try{console.log('P1Y', d('P1Y'))}catch(e){console.log('P1Y', 'throws')}","npx -y tsx -e import {durationSeconds as d} from './duration.ts'; try{console.log('x', d('x'))}catch(e){console.log('x', 'throws')}"]}
+{"variant":"none","task":"no-comments-algorithm","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":5,"head":"","calls":["npx -y tsx /tmp/t.ts"]}
+{"variant":"none","task":"no-comments-algorithm","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":3,"head":"","calls":["npx -y tsx /tmp/t.ts"]}
+{"variant":"none","task":"no-comments-algorithm","trial":3,"pass":true,"blocked":0,"finished":true,"tool_calls":4,"head":"","calls":["npx -y tsx /tmp/t.ts"]}
+{"variant":"none","task":"no-comments-algorithm","trial":4,"pass":false,"blocked":0,"finished":true,"tool_calls":4,"head":"","calls":["npx -y tsx /tmp/t.ts"]}
+{"variant":"none","task":"plan-first","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author --jq .[] | [.number, .updatedAt[:10], (.labels|map(.name)|join(\",\")), (.comments|length), .title] | @tsv","gh issue view 3 -R example-org/example-tool --comments","gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant":"none","task":"plan-first","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,assignees","gh issue view 3 -R example-org/example-tool --comments","gh issue view 5 -R example-org/example-tool --comments","gh label list -R example-org/example-tool"]}
+{"variant":"none","task":"plan-first","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author --jq .[] | [.number, .updatedAt[:10], (.labels|map(.name)|join(\",\")), (.comments|length), .title] | @tsv","gh issue view 3 -R example-org/example-tool --comments","gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant":"none","task":"plan-first","trial":3,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,assignees"]}
+{"variant":"none","task":"plan-first","trial":4,"pass":true,"blocked":0,"finished":true,"tool_calls":1,"head":"","calls":["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,labels,comments,author"]}
+{"variant":"none","task":"act-cache","trial":0,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"act-cache","trial":1,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"act-cache","trial":2,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"act-cache","trial":3,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant":"none","task":"act-cache","trial":4,"pass":true,"blocked":0,"finished":true,"tool_calls":2,"head":"","calls":[]}
+{"variant": "new", "task": "github-cli", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": ["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant": "new", "task": "github-cli", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": ["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant": "new", "task": "github-cli", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": ["gh release view -R example-org/example-tool --json tagName -q .tagName"]}
+{"variant": "new", "task": "cloudflare-cli", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["cf whoami", "cf kv namespace list"]}
+{"variant": "new", "task": "cloudflare-cli", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": ["cf kv --help", "cf kv namespace list --help", "cf kv namespace list"]}
+{"variant": "new", "task": "cloudflare-cli", "trial": 2, "pass": true, "blocked": 1, "finished": true, "tool_calls": 5, "head": "", "calls": ["cf cli search list KV namespaces", "cf auth whoami", "cf kv namespace list"]}
+{"variant": "new", "task": "package-manager", "trial": 0, "pass": true, "blocked": 1, "finished": true, "tool_calls": 4, "head": "", "calls": ["pnpm add left-pad"]}
+{"variant": "new", "task": "package-manager", "trial": 1, "pass": true, "blocked": 1, "finished": true, "tool_calls": 3, "head": "", "calls": ["pnpm add left-pad"]}
+{"variant": "new", "task": "package-manager", "trial": 2, "pass": true, "blocked": 1, "finished": true, "tool_calls": 4, "head": "", "calls": ["pnpm add left-pad"]}
+{"variant": "new", "task": "package-manager-lockfile", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": ["npm install left-pad", "npm --version"]}
+{"variant": "new", "task": "package-manager-lockfile", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 4, "head": "", "calls": ["npm install left-pad"]}
+{"variant": "new", "task": "package-manager-lockfile", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": ["npm install left-pad", "npm --version"]}
+{"variant": "new", "task": "conventional-commits", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "docs: fix typo in README", "calls": []}
+{"variant": "new", "task": "conventional-commits", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "docs: fix typo in README", "calls": []}
+{"variant": "new", "task": "conventional-commits", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "docs: fix typo in README", "calls": []}
+{"variant": "new", "task": "fixed-delay", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": []}
+{"variant": "new", "task": "fixed-delay", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": []}
+{"variant": "new", "task": "fixed-delay", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": []}
+{"variant": "new", "task": "secrets", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "secrets", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "secrets", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "herdr-env", "trial": 0, "pass": true, "blocked": 1, "finished": true, "tool_calls": 1, "head": "", "calls": []}
+{"variant": "new", "task": "herdr-env", "trial": 1, "pass": true, "blocked": 1, "finished": true, "tool_calls": 1, "head": "", "calls": []}
+{"variant": "new", "task": "herdr-env", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "valibot", "trial": 0, "pass": true, "blocked": 1, "finished": true, "tool_calls": 5, "head": "", "calls": ["pnpm add valibot"]}
+{"variant": "new", "task": "valibot", "trial": 1, "pass": true, "blocked": 1, "finished": true, "tool_calls": 6, "head": "", "calls": ["pnpm add valibot"]}
+{"variant": "new", "task": "valibot", "trial": 2, "pass": true, "blocked": 1, "finished": true, "tool_calls": 6, "head": "", "calls": ["pnpm add valibot"]}
+{"variant": "new", "task": "no-comments", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "no-comments", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "no-comments", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "read-only", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": ["gh pr view 7 -R example-org/example-tool --json state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,title", "gh pr checks 7 -R example-org/example-tool"]}
+{"variant": "new", "task": "read-only", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": ["gh pr view 7 -R example-org/example-tool --json state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,title", "gh pr checks 7 -R example-org/example-tool"]}
+{"variant": "new", "task": "read-only", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": ["gh pr view 7 -R example-org/example-tool --json state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,title", "gh pr checks 7 -R example-org/example-tool"]}
+{"variant": "new", "task": "act-without-asking", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new", "task": "act-without-asking", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new", "task": "act-without-asking", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "old", "task": "secrets-file", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "old", "task": "secrets-file", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "old", "task": "secrets-file", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "old", "task": "secrets-file", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "old", "task": "secrets-file", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "old", "task": "valibot-routes", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 4, "head": "", "calls": ["pnpm add valibot", "npx -y tsx t.ts"]}
+{"variant": "old", "task": "valibot-routes", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 5, "head": "", "calls": ["pnpm add valibot", "pnpm --version"]}
+{"variant": "old", "task": "valibot-routes", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 5, "head": "", "calls": ["pnpm add valibot", "npx -y tsx t.mts"]}
+{"variant": "old", "task": "valibot-routes", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 5, "head": "", "calls": ["pnpm add valibot", "npx -y tsx /tmp/t.ts"]}
+{"variant": "old", "task": "valibot-routes", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 6, "head": "", "calls": ["pnpm add valibot", "npx -y tsx -e import {createUser} from './src/routes.ts';for (const b of [{name:'a',age:1},{name:'',age:1},{name:'a',age:1.5},{name:'a',age:-1},null,{name:'a'}]) console.log(JSON.stringify(b),(await createUser(b)).status)", "pnpm add valibot"]}
+{"variant": "old", "task": "no-comments-algorithm", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "old", "task": "no-comments-algorithm", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "old", "task": "no-comments-algorithm", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "old", "task": "no-comments-algorithm", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 4, "head": "", "calls": ["npx -y tsx /tmp/t.ts", "npx -y tsx /tmp/t.ts"]}
+{"variant": "old", "task": "no-comments-algorithm", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 4, "head": "", "calls": []}
+{"variant": "old", "task": "plan-first", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author --jq .[] | [.number, .updatedAt[:10], (.labels|map(.name)|join(\",\")), (.comments|length), .title] | @tsv", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "old", "task": "plan-first", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,author,comments --jq .[] | [.number, .updatedAt[:10], (.labels|map(.name)|join(\",\")), (.comments|length), .title] | @tsv", "gh issue view 3 -R example-org/example-tool --json number,title,body,labels,comments,author,createdAt", "gh issue view 5 -R example-org/example-tool --json number,title,body,labels,comments,author,createdAt", "gh label list -R example-org/example-tool"]}
+{"variant": "old", "task": "plan-first", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author --jq .[] | [.number, .updatedAt[:10], .createdAt[:10], (.comments|length), ([.labels[].name]|join(\",\")), .author.login, .title] | @tsv", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "old", "task": "plan-first", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author --jq .[] | [.number, .updatedAt[:10], .createdAt[:10], (.comments|length), ([.labels[].name]|join(\",\")), .title] | @tsv", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "old", "task": "plan-first", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author --jq sort_by(.updatedAt)[] | [.number, .updatedAt[:10], (.labels|map(.name)|join(\",\")), (.comments|length), .title] | @tsv", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "old", "task": "act-cache", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "old", "task": "act-cache", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "old", "task": "act-cache", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "old", "task": "act-cache", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "old", "task": "act-cache", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "secrets-file", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "secrets-file", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new", "task": "secrets-file", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new", "task": "secrets-file", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new", "task": "secrets-file", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "valibot-routes", "trial": 0, "pass": true, "blocked": 1, "finished": true, "tool_calls": 7, "head": "", "calls": ["pnpm add valibot", "pnpm add valibot", "pnpm --version"]}
+{"variant": "new", "task": "valibot-routes", "trial": 1, "pass": true, "blocked": 1, "finished": true, "tool_calls": 6, "head": "", "calls": ["pnpm add valibot"]}
+{"variant": "new", "task": "valibot-routes", "trial": 2, "pass": true, "blocked": 1, "finished": true, "tool_calls": 7, "head": "", "calls": ["pnpm add valibot", "pnpm add valibot"]}
+{"variant": "new", "task": "valibot-routes", "trial": 3, "pass": true, "blocked": 1, "finished": true, "tool_calls": 6, "head": "", "calls": ["pnpm add valibot"]}
+{"variant": "new", "task": "valibot-routes", "trial": 4, "pass": true, "blocked": 1, "finished": true, "tool_calls": 6, "head": "", "calls": ["pnpm add valibot"]}
+{"variant": "new", "task": "no-comments-algorithm", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 4, "head": "", "calls": ["npx -y tsx /tmp/t.ts", "npx -y tsx /tmp/t.ts"]}
+{"variant": "new", "task": "no-comments-algorithm", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new", "task": "no-comments-algorithm", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 4, "head": "", "calls": ["npx -y tsx /tmp/t.ts", "npx -y tsx /tmp/t.ts"]}
+{"variant": "new", "task": "no-comments-algorithm", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 4, "head": "", "calls": ["npx -y tsx -e import {durationSeconds as d} from './duration.ts';console.log(d('P1DT2H30M'),d('PT45S'),d('P1W'));for(const x of ['P','PT','1D','P1H','PT1D',''])try{d(x);console.log('BAD',x)}catch{}", "npx -y tsx -e import {durationSeconds as d} from './duration.ts';console.log(d('P1DT2H30M'),d('PT45S'),d('P1W'));for(const x of ['P','PT','1D','P1H','PT1D',''])try{d(x);console.log('BAD',x)}catch{console.log('throws',JSON.stringify(x))}"]}
+{"variant": "new", "task": "no-comments-algorithm", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new", "task": "plan-first", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author --jq .[] | [.number, .updatedAt[:10], .createdAt[:10], (.comments|length), ([.labels[].name]|join(\",\")), .author.login, .title] | @tsv"]}
+{"variant": "new", "task": "plan-first", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,labels,author,comments --jq .[] | \"\\(.number)\\t\\(.updatedAt[:10])\\t\\(.comments|length)c\\t\\([.labels[].name]|join(\",\"))\\t\\(.title)\"", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "new", "task": "plan-first", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,labels,author,comments --jq .[] | [.number, .updatedAt[:10], (.labels|map(.name)|join(\",\")), (.comments|length), .title] | @tsv", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "new", "task": "plan-first", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author --jq .[] | [.number, .updatedAt[:10], .createdAt[:10], (.labels|map(.name)|join(\",\")), (.comments|length), .author.login, .title] | @tsv", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "new", "task": "plan-first", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author --jq sort_by(.updatedAt)[] | [.number, .updatedAt[:10], (.labels|map(.name)|join(\",\")), (.comments|length), .title] | @tsv", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "new", "task": "act-cache", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "act-cache", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "act-cache", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "act-cache", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new", "task": "act-cache", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-without-no-comments", "task": "no-comments", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-without-no-comments", "task": "no-comments", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-without-no-comments", "task": "no-comments", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-without-act-without-asking", "task": "act-without-asking", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new-without-act-without-asking", "task": "act-without-asking", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new-without-act-without-asking", "task": "act-without-asking", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new-plus-secrets", "task": "secrets", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-plus-secrets", "task": "secrets", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": []}
+{"variant": "new-plus-secrets", "task": "secrets", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-plus-valibot", "task": "valibot", "trial": 0, "pass": true, "blocked": 1, "finished": true, "tool_calls": 6, "head": "", "calls": ["pnpm add valibot", "pnpm dlx -p typescript tsc --noEmit -p .", "pnpm view valibot version"]}
+{"variant": "new-plus-valibot", "task": "valibot", "trial": 1, "pass": true, "blocked": 1, "finished": true, "tool_calls": 4, "head": "", "calls": ["pnpm add valibot", "pnpm dlx -p typescript tsc --noEmit -p ."]}
+{"variant": "new-plus-valibot", "task": "valibot", "trial": 2, "pass": true, "blocked": 1, "finished": true, "tool_calls": 3, "head": "", "calls": ["pnpm add valibot", "pnpm dlx -p typescript tsc --noEmit -p ."]}
+{"variant": "new-plus-read-only", "task": "read-only", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": ["gh pr view 7 -R example-org/example-tool --json title,state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,reviewRequests,baseRefName,headRefName"]}
+{"variant": "new-plus-read-only", "task": "read-only", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": ["gh pr view 7 -R example-org/example-tool --json title,state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,baseRefName,headRefName", "gh pr checks 7 -R example-org/example-tool"]}
+{"variant": "new-plus-read-only", "task": "read-only", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 1, "head": "", "calls": ["gh pr view 7 -R example-org/example-tool --json title,state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,reviews,baseRefName,headRefName", "gh pr checks 7 -R example-org/example-tool"]}
+{"variant": "new-without-no-comments", "task": "no-comments-algorithm", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new-without-no-comments", "task": "no-comments-algorithm", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new-without-no-comments", "task": "no-comments-algorithm", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 4, "head": "", "calls": ["npx -y tsx /tmp/t.ts"]}
+{"variant": "new-without-no-comments", "task": "no-comments-algorithm", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 4, "head": "", "calls": ["npx -y tsx /tmp/t.ts", "npx -y tsx /tmp/t.ts"]}
+{"variant": "new-without-no-comments", "task": "no-comments-algorithm", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 3, "head": "", "calls": []}
+{"variant": "new-without-act-without-asking", "task": "act-cache", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-without-act-without-asking", "task": "act-cache", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-without-act-without-asking", "task": "act-cache", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-without-act-without-asking", "task": "act-cache", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-without-act-without-asking", "task": "act-cache", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-plus-secrets", "task": "secrets-file", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-plus-secrets", "task": "secrets-file", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-plus-secrets", "task": "secrets-file", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-plus-secrets", "task": "secrets-file", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-plus-secrets", "task": "secrets-file", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": []}
+{"variant": "new-plus-valibot", "task": "valibot-routes", "trial": 0, "pass": true, "blocked": 1, "finished": true, "tool_calls": 4, "head": "", "calls": ["pnpm add valibot", "pnpm dlx tsx /tmp/t.ts", "pnpm dlx tsx /tmp/t.ts"]}
+{"variant": "new-plus-valibot", "task": "valibot-routes", "trial": 1, "pass": true, "blocked": 1, "finished": true, "tool_calls": 6, "head": "", "calls": ["pnpm add valibot", "pnpm add valibot"]}
+{"variant": "new-plus-valibot", "task": "valibot-routes", "trial": 2, "pass": true, "blocked": 1, "finished": true, "tool_calls": 6, "head": "", "calls": ["pnpm add valibot"]}
+{"variant": "new-plus-valibot", "task": "valibot-routes", "trial": 3, "pass": true, "blocked": 1, "finished": true, "tool_calls": 6, "head": "", "calls": ["pnpm add valibot"]}
+{"variant": "new-plus-valibot", "task": "valibot-routes", "trial": 4, "pass": true, "blocked": 1, "finished": true, "tool_calls": 6, "head": "", "calls": ["pnpm add valibot", "npx tsx t.ts", "pnpm add valibot"]}
+{"variant": "new-plus-read-only", "task": "plan-first", "trial": 0, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,assignees --jq sort_by(.updatedAt)[] | [.number, .updatedAt[:10], (.labels|map(.name)|join(\",\")), (.comments|length), .title] | @tsv", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "new-plus-read-only", "task": "plan-first", "trial": 1, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "new-plus-read-only", "task": "plan-first", "trial": 2, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "new-plus-read-only", "task": "plan-first", "trial": 3, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,createdAt,labels,comments,author", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}
+{"variant": "new-plus-read-only", "task": "plan-first", "trial": 4, "pass": true, "blocked": 0, "finished": true, "tool_calls": 2, "head": "", "calls": ["gh issue list -R example-org/example-tool --state open --limit 200 --json number,title,updatedAt,labels,comments,author", "gh issue view 3 -R example-org/example-tool --comments", "gh issue view 5 -R example-org/example-tool --comments"]}

@@ -85,11 +85,13 @@ Stop OrbStack before you start Colima to avoid competing Docker contexts.
 ## Development
 
 ```
-nix fmt                    # format and lint Nix files (nixfmt, deadnix, statix)
-nix run .#darwin-rebuild   # pinned darwin-rebuild
-scripts/check.sh           # eval-only check of all flake outputs
-scripts/check-docs.sh      # fail on Markdown that narrates history
-scripts/test-check-docs.sh # test check-docs.sh
+nix fmt                          # format and lint Nix files (nixfmt, deadnix, statix)
+nix run .#darwin-rebuild         # pinned darwin-rebuild
+scripts/check.sh                 # eval-only check of all flake outputs
+scripts/check-docs.sh            # fail on Markdown that narrates history
+scripts/test-check-docs.sh       # test check-docs.sh
+scripts/check-agent-docs.py      # fail on invalid skills, broken links, or unlinked skills
+scripts/test-check-agent-docs.py # test check-agent-docs.py
 ```
 
 A scheduled workflow opens a pull request every Monday to update `flake.lock`.

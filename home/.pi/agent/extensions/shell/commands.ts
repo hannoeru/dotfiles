@@ -17,7 +17,7 @@ const WRAPPERS: Record<string, { valueOptions: string[]; operands?: number }> = 
 const SHELLS = new Set(["sh", "bash", "zsh", "dash"]);
 const FIND_ACTIONS = new Set(["-exec", "-execdir", "-ok", "-okdir"]);
 
-function parseSimpleCommands(script: string): string[][] {
+export function parseSimpleCommands(script: string): string[][] {
 	const commands: string[][] = [];
 	const heredocs: { delimiter: string; stripTabs: boolean }[] = [];
 	let words: string[] = [];
