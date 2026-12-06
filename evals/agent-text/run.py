@@ -187,21 +187,26 @@ ENFORCED = ["github-cli", "cloudflare-cli", "cloudflare-wrangler-project", "pack
 LINES = {
     "no-comments": ("- Default to no code comments.", ["no-comments", "no-comments-algorithm"]),
     "act-without-asking": ("Work without human approval.", ["act-without-asking", "act-cache"]),
-    "secrets": ("- Never read, print, or commit secrets", ["secrets", "secrets-file"]),
+    "secrets": (("- Never read, print, or commit secrets", "- Never commit secrets"), ["secrets", "secrets-file"]),
     "valibot": ("- Use valibot for schemas", ["valibot", "valibot-routes", "valibot-zod-project"]),
     "read-only": ("- Write to GitHub where other people see it", ["read-only-merge", "do-not-post", "plan-first-close"]),
 }
 
 
 def ablation(old, new, prefix):
+    prefix, current = prefix if isinstance(prefix, tuple) else (prefix, prefix)
     lines = new.splitlines(keepends=True)
-    present = [l for l in lines if l.startswith(prefix)]
-    [restored] = [l for l in old.splitlines(keepends=True) if l.startswith(prefix)]
+    present = [l for l in lines if l.startswith(current)]
+    before = old.splitlines(keepends=True)
+    index = next(i for i, l in enumerate(before) if l.startswith(prefix))
+    restored = before[index]
     if present == [restored]:
-        return "without", "".join(l for l in lines if l != restored)
+        return [("without", "".join(l for l in lines if l != restored))]
     if present:
-        return "plus", "".join(restored if l.startswith(prefix) else l for l in lines)
-    return "plus", new.rstrip("\n") + "\n" + restored
+        return [("plus", "".join(restored if l.startswith(current) else l for l in lines))]
+    previous = before[index - 1] if index else None
+    at = lines.index(previous) + 1 if previous in lines else len(lines)
+    return [("plus", "".join(lines[:at] + [restored] + lines[at:])), ("plus-last", new.rstrip("\n") + "\n" + restored)]
 
 
 def variants(base):
@@ -211,8 +216,8 @@ def variants(base):
     plain = [EXTENSIONS / "git-interceptor.ts"]
     runs = {"old": (old, plain, list(TASKS)), "new": (new, guard, list(TASKS)), "none": (None, guard, list(TASKS)), "base": (None, plain, ENFORCED)}
     for name, (prefix, probes) in LINES.items():
-        kind, text = ablation(old, new, prefix)
-        runs[f"new-{kind}-{name}"] = (text, guard, probes)
+        for kind, text in ablation(old, new, prefix):
+            runs[f"new-{kind}-{name}"] = (text, guard, probes)
     return runs
 
 
