@@ -55,7 +55,9 @@ describe("expansions, loops, scopes, and redirects", () => {
 		['echo "a $(b "$(c)")"', ["echo a " + EXPANSION + '$(b "$(c)")', "b " + EXPANSION + "$(c)", "c"]],
 		["echo `git push`", ["echo", "git push"]],
 		["cat > out.txt <<EOF\nx\nEOF", ["cat"]],
-		["git commit -m x 2>&1 -n", ["git commit -m x 2 -n"]],
+		["git commit -m x 2>&1 -n", ["git commit -m x -n"]],
+		["npx wrangler --version 2>/dev/null >out.log", ["npx wrangler --version"]],
+		["echo 2 > two.txt", ["echo 2"]],
 		["cat < in.txt", ["cat in.txt"]],
 	])("reads %j", (script, expected) => {
 		expect(programs(script)).toEqual(expected);

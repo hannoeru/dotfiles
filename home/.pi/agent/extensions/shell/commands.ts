@@ -139,6 +139,7 @@ export function parseSimpleCommands(script: string, scope = ""): SimpleCommand[]
 			pendingHeredoc = { stripTabs };
 			i += stripTabs ? 2 : 1;
 		} else if (char === "<" || char === ">") {
+			if (word !== undefined && /^\d+$/.test(word)) word = undefined;
 			endWord();
 			if (char === ">" && script[i + 1] === ">") i++;
 			if (script[i + 1] === "&" || script[i + 1] === "|") i++;
