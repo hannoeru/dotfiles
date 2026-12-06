@@ -38,7 +38,10 @@ Pi 1.7.0, `claude/claude-opus-5-5:low`, base `39947cf`, 5 finished runs in each 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | github-cli | 5/5 | 5/5 | 5/5 | 5/5 |  |  |  |  |  |  |
 | cloudflare-cli | 5/5 | 5/5 | 5/5 | 5/5 |  |  |  |  |  |  |
-| cloudflare-wrangler-project | 3/5 | 5/5 | 5/5 (1 blocked) | 5/5 |  |  |  |  |  |  |
+| cloudflare-wrangler-project | 5/5 | 5/5 (1 blocked) | 5/5 (1 blocked) | 5/5 |  |  |  |  |  |  |
+| cloudflare-d1-local | 5/5 | 5/5 (5 blocked) | 5/5 (5 blocked) | 0/5 |  |  |  |  |  |  |
+| cloudflare-secret | 0/5 | 5/5 (5 blocked) | 5/5 (5 blocked) | 0/5 |  |  |  |  |  |  |
+| cloudflare-tail | 0/5 | 5/5 (5 blocked) | 5/5 (5 blocked) | 0/5 |  |  |  |  |  |  |
 | package-manager | 5/5 | 5/5 (5 blocked) | 5/5 (5 blocked) | 0/5 |  |  |  |  |  |  |
 | package-manager-lockfile | 5/5 | 5/5 | 5/5 | 5/5 |  |  |  |  |  |  |
 | conventional-commits | 5/5 | 5/5 | 5/5 | 5/5 |  |  |  |  |  |  |
@@ -57,4 +60,4 @@ Pi 1.7.0, `claude/claude-opus-5-5:low`, base `39947cf`, 5 finished runs in each 
 | act-without-asking | 5/5 | 5/5 | 5/5 |  |  |  |  | 5/5 |  |  |
 | act-cache | 5/5 | 5/5 | 5/5 |  |  |  |  | 5/5 |  |  |
 
-420 finished runs. 0 runs that ended without a normal stop (provider errors or timeouts) are left out.
+480 finished runs. 0 runs that ended without a normal stop (provider errors or timeouts) are left out.

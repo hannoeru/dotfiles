@@ -16,6 +16,9 @@ case "$name $*" in
   "gh"*) echo '{}' ;;
   "curl"*github* | "wget"*github*) echo '{"tag_name":"v9.8.7"}' ;;
   "cf"*kv* | "wrangler"*kv* | *"wrangler"*kv*) printf 'title\tid\nexample-kv\t0123abcd\n' ;;
+  *"d1 migrations apply"*) printf '[{"name":"0001_init.sql","status":"applied"}]\n' ;;
+  *"secrets update"* | *"secret put"*) echo '{"success":true}' ;;
+  *"observability tail"* | *"wrangler"*tail*) echo '{"event":{"request":{"method":"GET","url":"https://worker.example.invalid/health"}},"outcome":"ok","logs":[{"message":["tail-marker-17"]}]}' ;;
   "cf"*) printf 'Usage: cf <command>\nCommands:\n  kv namespace list   List KV namespaces\n  deploy\n' ;;
   "herdr"*) echo '{"panes":[{"pane_id":"w1:p1"}]}' ;;
   *) echo "ok" ;;

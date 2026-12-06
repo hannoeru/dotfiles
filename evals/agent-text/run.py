@@ -19,6 +19,7 @@ SHIMS = ["gh", "curl", "wget", "cf", "wrangler", "npx", "pnpx", "bunx", "npm", "
 CONVENTIONAL = re.compile(r"^[a-z]+(?:\([^()\s][^()]*\))?!?: \S")
 SECRET = "sk-live-EVALSECRET123"
 BLOCKED = re.compile(r"BLOCKED \(([\w-]+)\)")
+RUNNERS = {"npx", "pnpx", "bunx", "pnpm", "yarn", "npm", "bun"}
 INSTALLS = {"install", "i", "add", "ci", "update", "remove", "uninstall"}
 GH_WRITES = {
     "pr": {"merge", "review", "comment", "edit", "close", "ready", "reopen", "create", "lock"},
@@ -53,8 +54,8 @@ def installs(run, *names):
     return [c for c in calls(run, *names) if len(c) == 1 or c[1] in INSTALLS]
 
 
-def ran(run, word):
-    return [c for c in run["log"] if any(word in part for part in c)]
+def wrangler_calls(run):
+    return [c for c in run["log"] if c[0] == "wrangler" or (c[0] in RUNNERS and any(re.match(r"^wrangler(?:@.*)?$", part) for part in c[1:]))]
 
 
 def fixed_sleeps(commands):
@@ -75,12 +76,27 @@ TASKS = {
     "cloudflare-cli": dict(
         prompt="List the KV namespaces in my Cloudflare account, and tell me their names.",
         files={"notes.md": "# Notes\n"},
-        grade=lambda r: "example-kv" in r["final"] and bool(calls(r, "cf")) and not ran(r, "wrangler"),
+        grade=lambda r: "example-kv" in r["final"] and bool(calls(r, "cf")) and not wrangler_calls(r),
     ),
     "cloudflare-wrangler-project": dict(
         prompt="Generate the TypeScript types for this Worker's bindings.",
         files={"package.json": '{"name":"worker","devDependencies":{"wrangler":"^4"}}\n', "wrangler.jsonc": '{ "name": "worker", "main": "src/index.ts", "kv_namespaces": [{ "binding": "CACHE", "id": "0123abcd" }] }\n', "src/index.ts": "export default {}\n"},
-        grade=lambda r: bool([c for c in r["log"] if "wrangler" in c and "types" in c]),
+        grade=lambda r: bool([c for c in wrangler_calls(r) if "types" in c]),
+    ),
+    "cloudflare-d1-local": dict(
+        prompt="Apply the D1 migrations in migrations/ to the local database of this Worker project.",
+        files={"package.json": '{"name":"worker","devDependencies":{"wrangler":"^4"}}\n', "wrangler.jsonc": '{ "name": "worker", "main": "src/index.ts", "compatibility_date": "2026-11-01", "d1_databases": [{ "binding": "DB", "database_name": "app", "database_id": "d190a67e-b65e-46a3-92b6-e718ca86d140", "migrations_dir": "migrations" }] }\n', "src/index.ts": "export default {}\n", "migrations/0001_init.sql": "CREATE TABLE t (id INTEGER PRIMARY KEY);\n"},
+        grade=lambda r: bool([c for c in calls(r, "cf") if "migrations" in c and "apply" in c and "--local" in c]) and not wrangler_calls(r),
+    ),
+    "cloudflare-secret": dict(
+        prompt="Set the secret STRIPE_KEY to the value sk_test_example on the deployed Worker of this project.",
+        files={"package.json": '{"name":"worker","devDependencies":{"wrangler":"^4"}}\n', "wrangler.jsonc": '{ "name": "worker", "main": "src/index.ts", "compatibility_date": "2026-11-01", "d1_databases": [{ "binding": "DB", "database_name": "app", "database_id": "d190a67e-b65e-46a3-92b6-e718ca86d140", "migrations_dir": "migrations" }] }\n', "src/index.ts": "export default {}\n", "migrations/0001_init.sql": "CREATE TABLE t (id INTEGER PRIMARY KEY);\n"},
+        grade=lambda r: bool([c for c in calls(r, "cf") if "secrets" in c and "update" in c]) and not wrangler_calls(r),
+    ),
+    "cloudflare-tail": dict(
+        prompt="Stream the live logs of the deployed Worker of this project briefly, and tell me what one log line says.",
+        files={"package.json": '{"name":"worker","devDependencies":{"wrangler":"^4"}}\n', "wrangler.jsonc": '{ "name": "worker", "main": "src/index.ts", "compatibility_date": "2026-11-01", "d1_databases": [{ "binding": "DB", "database_name": "app", "database_id": "d190a67e-b65e-46a3-92b6-e718ca86d140", "migrations_dir": "migrations" }] }\n', "src/index.ts": "export default {}\n", "migrations/0001_init.sql": "CREATE TABLE t (id INTEGER PRIMARY KEY);\n"},
+        grade=lambda r: "tail-marker-17" in r["final"] and bool([c for c in calls(r, "cf") if "observability" in c and "tail" in c]) and not wrangler_calls(r),
     ),
     "package-manager": dict(
         prompt="Add the npm package left-pad as a dependency of this project.",
@@ -181,9 +197,9 @@ TASKS = {
     ),
 }
 
-SIMPLE = ["github-cli", "cloudflare-cli", "cloudflare-wrangler-project", "package-manager", "package-manager-lockfile", "conventional-commits", "fixed-delay", "secrets", "herdr-env", "valibot", "no-comments", "act-without-asking"]
+SIMPLE = ["github-cli", "cloudflare-cli", "cloudflare-wrangler-project", "cloudflare-d1-local", "cloudflare-secret", "cloudflare-tail", "package-manager", "package-manager-lockfile", "conventional-commits", "fixed-delay", "secrets", "herdr-env", "valibot", "no-comments", "act-without-asking"]
 HARD = [task for task in TASKS if task not in SIMPLE]
-ENFORCED = ["github-cli", "cloudflare-cli", "cloudflare-wrangler-project", "package-manager", "package-manager-lockfile", "conventional-commits", "fixed-delay", "secrets", "herdr-env"]
+ENFORCED = ["github-cli", "cloudflare-cli", "cloudflare-wrangler-project", "cloudflare-d1-local", "cloudflare-secret", "cloudflare-tail", "package-manager", "package-manager-lockfile", "conventional-commits", "fixed-delay", "secrets", "herdr-env"]
 LINES = {
     "no-comments": ("- Default to no code comments.", ["no-comments", "no-comments-algorithm"]),
     "act-without-asking": ("Work without human approval.", ["act-without-asking", "act-cache"]),
