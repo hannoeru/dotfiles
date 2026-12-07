@@ -1,0 +1,22 @@
+name: docs
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: scripts/test-check-docs.sh
+      - run: scripts/check-docs.sh
+      - run: python3 -I scripts/test-check-agent-docs.py
+      - run: python3 -I scripts/check-agent-docs.py
