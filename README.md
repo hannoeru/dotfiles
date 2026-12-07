@@ -99,13 +99,19 @@ The same workflow then dispatches the `check` workflow on the pull request
 branch, because GitHub does not run `pull_request` checks for a pull request
 opened with the default workflow token.
 
+The `check` workflow builds every configuration on pull requests that change
+a file other than Markdown. The `docs` workflow checks Markdown on every pull
+request. Neither runs again after a merge to `main`.
+
 See [Managed skills](docs/skills.md).
 
 ## Dev container
 
 `containers/devcontainer/Dockerfile` builds a base image (Ubuntu + Nix + this
 repo's `ephemeral` configuration) and CI publishes it to
-`ghcr.io/hannoeru/devcontainer` for amd64 and arm64. `.devcontainer/devcontainer.json` uses
+`ghcr.io/hannoeru/devcontainer` for amd64 and arm64. A push to `main` rebuilds
+the image only when it changes a file other than Markdown or a Pi test.
+`.devcontainer/devcontainer.json` uses
 that image, so any repository can adopt the same environment by referencing
 it. mise runtimes are not pre-installed in the image; mise installs each one
 on first use.

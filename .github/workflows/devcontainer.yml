@@ -18,6 +18,8 @@ on:
       - flake.lock
       - modules/**
       - home/**
+      - "!**/*.md"
+      - "!home/.pi/agent/tests/**"
   workflow_dispatch:
 
 concurrency:
