@@ -16,23 +16,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
       # Eval-only: catches broken flake outputs for every system without building.
-      - run: nix flake check --all-systems --no-build
+      - run: scripts/verify.sh evaluate
 
   format:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
-      - run: nix fmt -- --ci
+      - run: scripts/verify.sh format
 
   docs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: scripts/test-check-docs.sh
-      - run: scripts/check-docs.sh
-      - run: python3 -I scripts/test-check-agent-docs.py
-      - run: python3 -I scripts/check-agent-docs.py
+      - run: scripts/verify.sh docs
 
   home:
     strategy:
@@ -46,8 +43,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
-      - run: nix build --no-link ".#homeConfigurations.ephemeral${{ matrix.suffix }}.activationPackage"
-      - run: nix build --no-link ".#homeConfigurations.hanlee@ubuntu${{ matrix.suffix }}.activationPackage"
+      - run: scripts/verify.sh linux-home "ephemeral${{ matrix.suffix }}"
+      - run: scripts/verify.sh linux-home "hanlee@ubuntu${{ matrix.suffix }}"
       - run: |
           activation_script="$(mktemp)"
           nix eval --raw --no-write-lock-file ".#homeConfigurations.hanlee@ubuntu${{ matrix.suffix }}.config.home.activation.signingKey.data" > "$activation_script"
@@ -58,5 +55,5 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
-      - run: nix build --no-link .#darwinConfigurations.Han-MBP.system
-      - run: nix build --no-link .#darwinConfigurations.work.system
+      - run: scripts/verify.sh macos-system Han-MBP
+      - run: scripts/verify.sh macos-system work

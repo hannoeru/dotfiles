@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - home/.pi/**
+      - scripts/verify.sh
       - .github/workflows/pi.yml
   pull_request:
     paths:
       - home/.pi/**
+      - scripts/verify.sh
       - .github/workflows/pi.yml
 
 permissions:
@@ -36,11 +38,6 @@ jobs:
           cache: pnpm
           cache-dependency-path: home/.pi/pnpm-lock.yaml
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run tests
-        run: pnpm test
-
-      - name: Type-check extensions
-        run: pnpm typecheck
+      - name: Install, test, and type-check
+        working-directory: .
+        run: scripts/verify.sh pi
