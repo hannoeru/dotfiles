@@ -98,12 +98,10 @@ in
 
         Nix generates this file from pinned skill sources.
         Follow Poteto Mode by default unless the human disables it.
-        Apply Herdr instructions only when `HERDR_ENV=1`.
         Explicit restrictions from the human take precedence over these skill defaults.
         The `cowork` skill describes how to run other agents in Herdr, the Herdr app, Rex, Paseo, or T3 Code. When the human asks for a team, the skill may create members, worktrunk worktrees, and display names.
 
         ${renderSkill "Poteto Mode" (backnotprop + "/skills/poteto-mode/SKILL.md")}
-        ${renderSkill "Herdr" (herdr + "/skills/herdr/SKILL.md")}
       '';
     };
 }

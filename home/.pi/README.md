@@ -15,21 +15,25 @@ The Kioku Memory rules apply only when Pi has Kioku's MCP tools (`memory_*`).
 To connect Kioku, tell Pi `Read https://kioku.maint.workers.dev/setup and set up Kioku for me.`
 The setup guide adds the `kioku` server and signs in with OAuth.
 
-Home Manager generates `~/.pi/agent/APPEND_SYSTEM.md` from the pinned Herdr
-and poteto-mode skills in `modules/home/skills.nix`.
-Pi receives both skill bodies before the first model request.
+Home Manager generates `~/.pi/agent/APPEND_SYSTEM.md` from the pinned
+poteto-mode skill in `modules/home/skills.nix`.
+Pi receives Poteto Mode before the first model request in every session.
+The Herdr skill is a normal catalogue skill at
+`~/.agents/skills/Terminal/herdr`. When `HERDR_ENV=1`, Pi also receives its
+body before the first model request.
 It loads their task-specific references only when needed.
 
 Update the skill inputs in `flake.nix` and `flake.lock` to change the preloaded versions.
 Relative references use the source paths in the generated prompt.
 Poteto Mode applies by default, but explicit mode off takes precedence.
-Herdr applies only when `HERDR_ENV=1`.
 
 The preloaded-skills extension reads the generated file when the extension loads.
 Before each run, it places those instructions in a dedicated system-prompt section.
-It removes the same text from the append section to avoid duplication.
+Inside Herdr, it adds the body of the loaded `herdr` skill to that section and
+removes `herdr` from the skill list, so the prompt does not hold it twice.
+It removes the Poteto Mode text from the append section to avoid duplication.
 A trusted project's `.pi/APPEND_SYSTEM.md` keeps its normal precedence.
-The dedicated section preserves both skill bodies alongside the project instructions.
+The dedicated section preserves the skill bodies alongside the project instructions.
 
 ## Validate changes
 

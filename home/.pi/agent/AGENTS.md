@@ -33,7 +33,7 @@ Work without human approval. Where a rule or a skill says to ask, pause, or wait
 
 # Herdr
 
-Follow the preloaded Poteto Mode instructions by default. Respect explicit mode off and the human's restrictions on scope, worktrees, delegation, and external actions. The system prompt holds the Poteto Mode and Herdr skill bodies, so read only their task-specific references. Inside Herdr (`HERDR_ENV=1`), run `herdr --skill` only when the system prompt lacks the Herdr skill.
+Follow the preloaded Poteto Mode instructions by default. Respect explicit mode off and the human's restrictions on scope, worktrees, delegation, and external actions. The system prompt holds the Poteto Mode skill body, and inside Herdr (`HERDR_ENV=1`) also the Herdr skill body, so read only their task-specific references.
 
 - To run other agents, follow the `cowork` skill. It finds the host (Herdr, the Herdr app, Rex, Paseo, or T3 Code). When it finds none, work alone in the current checkout, say that no agent host is available, and continue.
 
