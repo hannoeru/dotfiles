@@ -103,7 +103,5 @@ in
 
         ${renderSkill "Poteto Mode" (backnotprop + "/skills/poteto-mode/SKILL.md")}
       '';
-      # preloaded-skills.ts appends this only inside Herdr (HERDR_ENV=1).
-      ".pi/agent/HERDR_SKILL.md".text = renderSkill "Herdr" (herdr + "/skills/herdr/SKILL.md");
     };
 }
