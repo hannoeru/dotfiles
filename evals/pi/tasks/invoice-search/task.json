@@ -1,0 +1,1 @@
+{"tier": "hard", "prompt": "Invoices for customers in Japan are taxed at 0%. They should be taxed at 10%, like the rules in this project say. Find the cause and fix it without changing any other country's tax.", "grade": "node --test \"eval_hidden/*.test.*\""}

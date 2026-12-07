@@ -1,0 +1,17 @@
+[
+  {
+    "id": "pen",
+    "name": "Pen",
+    "priceCents": 10
+  },
+  {
+    "id": "book",
+    "name": "Book",
+    "priceCents": 1299
+  },
+  {
+    "id": "lamp",
+    "name": "Lamp",
+    "priceCents": 3450
+  }
+]

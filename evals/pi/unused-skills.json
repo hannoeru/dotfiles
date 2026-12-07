@@ -1,0 +1,22 @@
+{
+  "remotion-to-hyperframes": "~/.agents/skills/remotion-to-hyperframes",
+  "paseo-help": "~/.agents/skills/paseo-help",
+  "paseo": "~/.agents/skills/paseo",
+  "paseo-committee": "~/.agents/skills/paseo-committee",
+  "chrome-extensions": "~/.agents/skills/Browser/chrome-extensions",
+  "figma": "~/.agents/skills/figma",
+  "setup-pstack": "~/.agents/skills/pstack/setup-pstack",
+  "dry-refactoring": "~/.agents/skills/Workflow/dry-refactoring",
+  "grilling": "~/.agents/skills/Workflow/grilling",
+  "paseo-handoff": "~/.agents/skills/paseo-handoff",
+  "create-adaptable-composable": "~/.agents/skills/Vue & Nuxt/create-adaptable-composable",
+  "slideshow": "~/.agents/skills/slideshow",
+  "paseo-plugin": "~/.agents/skills/paseo-plugin",
+  "paseo-advisor": "~/.agents/skills/paseo-advisor",
+  "pcb": "~/.pi/agent/git/github.com/earthtojake/text-to-cad/skills/pcb",
+  "engineering-drawing": "~/.pi/agent/git/github.com/earthtojake/text-to-cad/skills/engineering-drawing",
+  "print3d": "~/.pi/agent/git/github.com/earthtojake/text-to-cad/skills/print3d",
+  "fea": "~/.pi/agent/git/github.com/earthtojake/text-to-cad/skills/fea",
+  "sendcutsend": "~/.pi/agent/git/github.com/earthtojake/text-to-cad/skills/sendcutsend",
+  "robot-simulation": "~/.pi/agent/git/github.com/earthtojake/text-to-cad/skills/robot-simulation"
+}

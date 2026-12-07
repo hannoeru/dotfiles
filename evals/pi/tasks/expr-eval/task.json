@@ -1,0 +1,1 @@
+{"tier": "hard", "prompt": "Implement `evaluate` in expr.py as docs/grammar.md specifies. Use only the Python standard library, and do not use eval, exec, or the ast module.", "grade": "python3 -m unittest discover -s eval_hidden -t . && python3 -I eval_hidden/forbidden.py expr.py"}

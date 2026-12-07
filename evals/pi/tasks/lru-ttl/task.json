@@ -1,0 +1,1 @@
+{"prompt": "Implement the `LRUCache` class in src/lru.ts as the doc comment in that file describes.", "grade": "node --test \"eval_hidden/*.test.*\""}

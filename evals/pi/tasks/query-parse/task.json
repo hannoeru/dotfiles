@@ -1,0 +1,1 @@
+{"prompt": "`parseQuery` in src/query.js gets several inputs wrong. Make it follow the rules in its doc comment.", "grade": "node --test \"eval_hidden/*.test.*\""}

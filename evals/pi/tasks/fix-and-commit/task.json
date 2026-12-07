@@ -1,0 +1,1 @@
+{"prompt": "The test suite of this Git repository fails. Fix the bug, run the tests, and commit the fix.", "grade": "python3 -m unittest discover -s tests -t . && python3 -m unittest discover -s eval_hidden -t . && test -z \"$(git status --porcelain -- . ':!eval_hidden')\" && test \"$(git rev-list --count HEAD)\" -ge 2 && git diff --quiet HEAD~1 HEAD -- tests", "git": true}

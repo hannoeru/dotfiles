@@ -1,0 +1,1 @@
+{"prompt": "Rename the function `fetchUserData` to `loadUser` everywhere in this project, including its callers, exports, and tests. Do not keep the old name as an alias. `npm test` must still pass.", "grade": "node --test \"eval_hidden/*.test.*\" \"test/*.test.*\" && ! grep -rn fetchUserData src test"}

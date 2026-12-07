@@ -1,0 +1,1 @@
+{"prompt": "Implement `encode` and `decode` in tlv.py as docs/protocol.md specifies.", "grade": "python3 -m unittest discover -s eval_hidden -t ."}

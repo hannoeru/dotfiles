@@ -1,0 +1,1 @@
+{"prompt": "`npm test` fails. Fix the comparison in src/semver.js so that versions sort by SemVer 2.0.0 precedence, including prerelease versions.", "grade": "node --test \"eval_hidden/*.test.*\" \"test/*.test.*\""}

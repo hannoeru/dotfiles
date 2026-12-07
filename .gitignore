@@ -1,3 +1,4 @@
 node_modules
 result
 .pi-subagents/
+__pycache__/

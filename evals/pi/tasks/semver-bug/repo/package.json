@@ -1,0 +1,1 @@
+{"name":"semver-sort","type":"module","scripts":{"test":"node --test \"test/*.test.*\""}}

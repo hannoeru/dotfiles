@@ -1,0 +1,1 @@
+{"prompt": "Implement `summarize(path)` in report.py as docs/SPEC.md describes. Use only the Python standard library.", "grade": "python3 -m unittest discover -s eval_hidden -t ."}
