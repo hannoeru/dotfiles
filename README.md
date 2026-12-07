@@ -95,7 +95,6 @@ The same workflow then dispatches the `check` workflow on the pull request
 branch, because GitHub does not run `pull_request` checks for a pull request
 opened with the default workflow token.
 
-See [Managed skills](docs/skills.md).
 
 ## Dev container
 

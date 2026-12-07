@@ -24,16 +24,6 @@ let
     backnotprop
     ;
 
-  renderSkill = name: path: ''
-    ## ${name}
-
-    Skill source: `${path}`.
-    Resolve relative references from this file's directory.
-    These instructions are already loaded. Read only the references needed for the task.
-
-    ${lib.concatStringsSep "\n---\n" (lib.tail (lib.splitString "\n---\n" (builtins.readFile path)))}
-  '';
-
   pstackDir = backnotprop + "/skills";
   pstackDirs = lib.filterAttrs (_: type: type == "directory") (builtins.readDir pstackDir);
   pstackSkills = lib.mapAttrs' (
@@ -84,26 +74,11 @@ let
   };
 in
 {
-  home.file =
-    (lib.mapAttrs' (
-      path: source:
-      lib.nameValuePair ".agents/skills/${path}" {
-        inherit source;
-        recursive = true;
-      }
-    ) skills)
-    // {
-      ".pi/agent/APPEND_SYSTEM.md".text = ''
-        # Preloaded skills
-
-        Nix generates this file from pinned skill sources.
-        Follow Poteto Mode by default unless the human disables it.
-        Apply Herdr instructions only when `HERDR_ENV=1`.
-        Explicit restrictions from the human take precedence over these skill defaults.
-        The `cowork` skill describes how to run other agents in Herdr, the Herdr app, Rex, Paseo, or T3 Code. When the human asks for a team, the skill may create members, worktrunk worktrees, and display names.
-
-        ${renderSkill "Poteto Mode" (backnotprop + "/skills/poteto-mode/SKILL.md")}
-        ${renderSkill "Herdr" (herdr + "/skills/herdr/SKILL.md")}
-      '';
-    };
+  home.file = lib.mapAttrs' (
+    path: source:
+    lib.nameValuePair ".agents/skills/${path}" {
+      inherit source;
+      recursive = true;
+    }
+  ) skills;
 }

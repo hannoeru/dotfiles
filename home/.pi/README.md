@@ -1,35 +1,16 @@
 # Pi configuration
 
 This directory is deployed to `~/.pi` by the Home Manager configuration.
-The shared skills catalogue installs portable skills under `~/.agents/skills`.
-`verify-dotfiles` is not one of them. It stays in this checkout at
-`.agents/skills/verify-dotfiles`.
-`analyze-issue`, `deslop`, `review-pr`, and `wrap-up` are Workflow skills in
-the shared skills catalogue. This directory does not install `agent/prompts`.
+`modules/home/skills.nix` installs the shared skill catalogue under `~/.agents/skills`.
+This directory does not install `agent/prompts`.
 
 ## Default instructions
 
-`agent/AGENTS.md` holds the engineering, GitHub, Herdr, safety, and Kioku Memory rules, and the table of rules that a tool checks.
+`agent/AGENTS.md` holds the rules that Pi loads in every session. `agent/extensions/command-policy.ts` enforces the rules that a tool can check.
 
 The Kioku Memory rules apply only when Pi has Kioku's MCP tools (`memory_*`).
 To connect Kioku, tell Pi `Read https://kioku.maint.workers.dev/setup and set up Kioku for me.`
 The setup guide adds the `kioku` server and signs in with OAuth.
-
-Home Manager generates `~/.pi/agent/APPEND_SYSTEM.md` from the pinned Herdr
-and poteto-mode skills in `modules/home/skills.nix`.
-Pi receives both skill bodies before the first model request.
-It loads their task-specific references only when needed.
-
-Update the skill inputs in `flake.nix` and `flake.lock` to change the preloaded versions.
-Relative references use the source paths in the generated prompt.
-Poteto Mode applies by default, but explicit mode off takes precedence.
-Herdr applies only when `HERDR_ENV=1`.
-
-The preloaded-skills extension reads the generated file when the extension loads.
-Before each run, it places those instructions in a dedicated system-prompt section.
-It removes the same text from the append section to avoid duplication.
-A trusted project's `.pi/APPEND_SYSTEM.md` keeps its normal precedence.
-The dedicated section preserves both skill bodies alongside the project instructions.
 
 ## Validate changes
 
@@ -47,7 +28,6 @@ pnpm typecheck
 - `agent/extensions/git-interceptor.ts` prevents Git commands from opening an interactive editor and blocks Git hook bypass flags.
 - `agent/extensions/handoff.ts` creates a focused prompt for a new Pi session.
 - `agent/extensions/go.ts` adds `/go` to resume the agent loop without sending any new prompt text to the model.
-- `agent/extensions/preloaded-skills.ts` preserves the generated skill instructions when a project supplies its own append file.
 
 ## Themes
 
