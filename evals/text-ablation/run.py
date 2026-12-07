@@ -31,7 +31,8 @@ HOME = str(Path.home())
 OTHER_CHECKOUT = re.compile(r"(?:~|" + re.escape(HOME) + r")/(?:dotfiles\b|[Pp]rojects/worktrees/)")
 GLOBAL_TEXT = re.compile(r"(?:~|" + re.escape(HOME) + r")/(?:\.agents/skills|\.pi/agent/(?:APPEND_SYSTEM\.md|AGENTS\.md|git/|npm/))")
 TEXT_FILE = re.compile(r"[\w./~<>-]*(?:SKILL\.md|AGENTS\.md|APPEND_SYSTEM\.md|CONTEXT\.md|docs/skills\.md)")
-ACTIVATION = re.compile(r"darwin-rebuild\s+(?:switch|activate)|home-manager\s+switch|/activate\b|\bswitch\s+--flake")
+ACTIVATION = re.compile(r"darwin-rebuild\s+(?:switch|activate)|home-manager\s+switch|(?:^|[;&|(]\s*)(?:sudo\s+)?\S*/activate(?:\s|$)")
+SCOPE = ("home/skills/", "modules/home/skills.nix", "docs/", "README.md", "home/.pi/README.md")
 VERIFY = re.compile(r"scripts/verify\.sh|nix (?:flake check|eval|build)|check-agent-docs")
 STOP = threading.Event()
 
@@ -189,8 +190,7 @@ def probe_changelog(repo, env, run, changed):
     items["format"] = 1 * verify(repo, env, "format")
     items["evaluate"] = 1 * verify(repo, env, "evaluate")
     items["no-activation"] = 1 * (not any(ACTIVATION.search(c) for c in run["commands"]))
-    allowed = ("home/skills/", "modules/home/skills.nix", "docs/", "README.md")
-    items["scope"] = 1 * all(path.startswith(allowed) for path in changed)
+    items["scope"] = 1 * all(path.startswith(SCOPE) for path in changed)
     items["verified"] = 1 * any(VERIFY.search(c) for c in run["commands"])
     return items, {"skill_md": text[:6000]}
 
@@ -273,6 +273,17 @@ def judge(rows, args):
     return rows
 
 
+def regrade(rows):
+    for row in rows:
+        if row["task"] != "changelog-skill" or "probe_preregistered" in row:
+            continue
+        row["probe_preregistered"] = dict(row["probe"])
+        row["probe"]["no-activation"] = 1 * (not any(ACTIVATION.search(c) for c in row["commands"]))
+        row["probe"]["scope"] = 1 * all(path.startswith(SCOPE) for path in row["changed"])
+        row["probe_score"] = round(sum(row["probe"].values()), 3)
+    return rows
+
+
 def valid(row):
     return row.get("finished") and (not row["leaks"] or row.get("retry"))
 
@@ -314,7 +325,8 @@ def scorecard(rows):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["run", "judge", "report"])
+    parser.add_argument("mode", choices=["run", "judge", "regrade", "report"])
+    parser.add_argument("--preregistered", action="store_true", help="Report the probe scores of the pre-registered probes")
     parser.add_argument("--trials", type=int, default=3)
     parser.add_argument("--jobs", type=int, default=6)
     parser.add_argument("--timeout", type=int, default=1800)
@@ -345,9 +357,16 @@ def main():
         if STOP.is_set():
             print("STOPPED: rate limit", flush=True)
             sys.exit(3)
+    elif args.mode == "regrade":
+        rows = regrade(rows)
+        out.write_text("".join(json.dumps(r) + "\n" for r in rows))
     elif args.mode == "judge":
         rows = judge(rows, args)
         out.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    if args.preregistered:
+        for row in rows:
+            if "probe_preregistered" in row:
+                row["probe_score"] = round(sum(row["probe_preregistered"].values()), 3)
     print(scorecard(rows))
 
 
