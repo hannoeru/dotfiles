@@ -62,5 +62,5 @@ each GitHub input, and `nix flake update` updates them. Agents that read
 and lives at
 [`.agents/skills/verify-dotfiles`](../.agents/skills/verify-dotfiles/SKILL.md).
 Home Manager does not link it into `~/.agents/skills`. Agents that open this
-checkout read it from that path. Its feature map stays beside `SKILL.md`, so
-the `features/` links inside the skill still resolve.
+checkout read it from that path. It runs `scripts/verify.sh`, which keeps the
+evidence of each check in `.verify/<run-id>/`.
