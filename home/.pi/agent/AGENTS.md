@@ -48,4 +48,4 @@ Kioku (https://kioku.maint.workers.dev) is my long-term memory, shared by all my
 
 # Corrections
 
-When the human corrects you, fix the mistake and record the rule. When a tool can catch it, add a check with a test: a `RULES` entry in `extensions/command-policy.ts` for commands and tool calls, or a script that this repository's CI runs. Otherwise, add it to the matching section of this file. Remove a rule when its mistake cannot happen.
+When the human corrects you, fix the mistake and record the rule where it applies. This file holds rules for every repository. Put a rule for one repository in that repository's `AGENTS.md` or its CI. When a tool can catch the mistake, add a check with a test: a `RULES` entry in `~/.pi/agent/extensions/command-policy.ts` for commands and tool calls, or a check in the repository's CI. Otherwise, add the rule as prose. Remove a rule when its mistake cannot happen.

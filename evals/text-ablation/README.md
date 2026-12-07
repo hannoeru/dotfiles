@@ -9,6 +9,10 @@ python3 -I evals/text-ablation/run.py judge --pi "$(mise which pi)"
 python3 -I evals/text-ablation/run.py report [--preregistered]
 ```
 
+## Scope
+
+This repository has no repository-level `AGENTS.md`. The "root `AGENTS.md`" in the pre-registration is `home/.pi/agent/AGENTS.md`, the global setup that Pi loads in every repository. Every condition has it, so this eval does not test it. The only repository-level text under test is `verify-dotfiles` and `docs/skills.md`.
+
 ## Scorecard
 
 18 finished runs, 3 for each task and condition, on `claude-opus-5-5` at medium thinking. The judge is `gpt-6.2-sol` at high thinking. It saw each diff under a random ID, in random order, and did not see the condition.
@@ -23,7 +27,7 @@ python3 -I evals/text-ablation/run.py report [--preregistered]
 | changelog-skill | C | 20, 19, 19 | 19 | 16 | 3 | 0.34 | 13.6 | 0 |
 
 - Repository domain text (`verify-dotfiles`, `docs/skills.md`): B − C is +0 on both tasks. It fails the rule.
-- Global preload (`APPEND_SYSTEM.md`): A − B is +0 on both tasks. It fails the rule. It adds 18K tokens to every first prompt.
+- Global preload (`APPEND_SYSTEM.md`): A − B is +0 on both tasks, and the preload adds 18K tokens to every first prompt. The preload is global setup for every repository, and both tasks are in this repository, so this result does not apply the rule. The preload stays until an eval with tasks from other repositories tests it.
 - No text set scored 2 or more points below a smaller set, so no text hurt by the rule's measure.
 
 ## Probe correction
