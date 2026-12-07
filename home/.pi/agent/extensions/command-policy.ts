@@ -90,6 +90,21 @@ const WRANGLER_TO_CF: Record<string, string> = {
 };
 
 const literal = (word: string) => !word.includes(EXPANSION);
+
+const BRANCH_NAME = /^[a-z0-9]+(?:[-./][a-z0-9]+)*$/;
+const BRANCH_MAX = 40;
+const MARKDOWN_MEDIA = /!\[[^\]]*\]\(\s*<?([^)\s>]+)>?/g;
+const GH_BODY_COMMANDS: Record<string, Set<string>> = { issue: new Set(["create", "edit", "comment"]), pr: new Set(["create", "edit", "comment", "review"]) };
+const SECRET_PATTERNS: [string, RegExp][] = [
+	["a private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+	["a GitHub token", /\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{50,}/],
+	["an Anthropic API key", /\bsk-ant-[A-Za-z0-9_-]{20,}/],
+	["an OpenAI API key", /\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}/],
+	["an AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
+	["a Slack token", /\bxox[abprs]-[A-Za-z0-9-]{10,}/],
+	["a Google API key", /\bAIza[0-9A-Za-z_-]{35}\b/],
+	["a Stripe live key", /\b[sr]k_live_[0-9A-Za-z]{24,}/],
+];
 const optionValue = (args: string[], names: string[]) => {
 	for (let i = 0; i < args.length && args[i] !== "--"; i++) {
 		for (const name of names) {
@@ -153,6 +168,72 @@ function projectManager(dir: string) {
 	const root = nearest(dir, (d) => LOCKFILES.some(([file]) => existsSync(resolve(d, file))));
 	if (!root) return "pnpm";
 	return LOCKFILES.find(([file]) => existsSync(resolve(root, file)))?.[1] ?? "pnpm";
+}
+
+function createdBranches({ program, args, cwd }: Call): string[] {
+	if (program === "wt") {
+		const at = args.indexOf("switch");
+		if (at === -1) return [];
+		const rest = args.slice(at + 1);
+		const create = rest.some((arg) => arg === "-c" || arg === "--create");
+		return create ? positionals(rest, new Set(["-b", "--base", "-x", "--execute", "--format"])).slice(0, 1) : [];
+	}
+	if (program !== "git") return [];
+	const { name, rest } = gitParts(args, cwd);
+	if (name === "checkout") return [optionValue(rest, ["-b", "-B", "--orphan"])].filter((b): b is string => b !== undefined);
+	if (name === "switch") return [optionValue(rest, ["-c", "-C", "--create", "--force-create", "--orphan"])].filter((b): b is string => b !== undefined);
+	if (name === "worktree" && rest[0] === "add") return [optionValue(rest, ["-b", "-B"])].filter((b): b is string => b !== undefined);
+	if (name === "branch" && rest.every((arg) => !arg.startsWith("-") || ["-f", "--force", "--track", "--no-track"].includes(arg))) {
+		return positionals(rest, new Set()).slice(0, 1);
+	}
+	return [];
+}
+
+function badBranch(branch: string) {
+	if (!literal(branch)) return undefined;
+	if (branch.length > BRANCH_MAX) return `\`${branch}\` has ${branch.length} characters.`;
+	if (!BRANCH_NAME.test(branch)) return `\`${branch}\` is not lowercase words joined by - or /.`;
+	return undefined;
+}
+
+function unattachedMedia({ program, args, cwd }: Call): string[] {
+	if (program !== "gh") return [];
+	const [group, action] = positionals(args, new Set(["-R", "--repo"]));
+	if (!GH_BODY_COMMANDS[group]?.has(action)) return [];
+	const bodies: string[] = [];
+	const body = optionValue(args, ["--body", "-b"]);
+	if (body !== undefined && literal(body)) bodies.push(body);
+	const file = optionValue(args, ["--body-file", "-F"]);
+	if (file !== undefined && file !== "-" && literal(file) && existsSync(resolve(cwd, file))) bodies.push(readFileSync(resolve(cwd, file), "utf8"));
+	const attached = new Set(args.flatMap((arg, i) => (arg === "--attach" ? [args[i + 1]] : arg.startsWith("--attach=") ? [arg.slice(9)] : [])));
+	return bodies
+		.flatMap((text) => [...text.matchAll(MARKDOWN_MEDIA)].map(([, target]) => target))
+		.filter((target) => !/^[a-z][a-z0-9+.-]*:/i.test(target) && !target.startsWith("#") && !attached.has(target));
+}
+
+function stagedSecret({ program, args, cwd }: Call) {
+	if (program !== "git") return undefined;
+	const { name, rest, dir } = gitParts(args, cwd);
+	if (name !== "commit") return undefined;
+	const all = rest.some((arg) => arg === "--all" || /^-[a-zA-Z]*a[a-zA-Z]*$/.test(arg));
+	const diffs = [["diff", "--cached"], ...(all ? [["diff"]] : [])];
+	for (const diff of diffs) {
+		let text: string;
+		try {
+			text = execFileSync("git", ["-C", dir, ...diff, "-U0", "--no-color", "--no-ext-diff", "--no-prefix"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000, maxBuffer: 64 * 1024 * 1024 });
+		} catch {
+			continue;
+		}
+		let file = "";
+		for (const line of text.split("\n")) {
+			if (line.startsWith("+++ ")) file = line.slice(4);
+			else if (line.startsWith("+")) {
+				const found = SECRET_PATTERNS.find(([, pattern]) => pattern.test(line));
+				if (found) return `The commit adds ${found[0]} in ${file}.`;
+			}
+		}
+	}
+	return undefined;
 }
 
 function commitSubjects({ program, args, cwd }: Call) {
@@ -287,6 +368,24 @@ export const RULES: Rule[] = [
 		id: "herdr-env",
 		rule: "Run Herdr commands only inside Herdr (`HERDR_ENV=1`). Outside it, say that Herdr is not available.",
 		call: ({ program }) => program === "herdr" && process.env.HERDR_ENV !== "1",
+	},
+	{
+		id: "branch-name",
+		rule: `Name a new branch with lowercase words joined by - or /, at most ${BRANCH_MAX} characters, such as \`fix/empty-names\`.`,
+		call: (call) => createdBranches(call).map(badBranch).find(Boolean) ?? false,
+	},
+	{
+		id: "attach",
+		rule: "Upload each local image or video in a GitHub issue, PR, or comment body with `--attach <path>`, and write `![alt](<path>)` in the body with the same path.",
+		call: (call) => {
+			const missing = unattachedMedia(call);
+			return missing.length ? `Add \`${missing.map((path) => `--attach ${path}`).join(" ")}\`.` : false;
+		},
+	},
+	{
+		id: "commit-secrets",
+		rule: "Do not commit secrets such as tokens or private keys. Remove the value from the change and read it from the environment or a secret store.",
+		call: (call) => stagedSecret(call) ?? false,
 	},
 ];
 

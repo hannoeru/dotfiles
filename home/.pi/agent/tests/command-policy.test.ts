@@ -332,3 +332,111 @@ describe("herdr-env", () => {
 		expect(await bash("herdr pane list")).toBeUndefined();
 	});
 });
+
+describe("branch-name", () => {
+	test.each([
+		"git checkout -b Feature_Login",
+		"git switch -c fix/this-is-a-very-long-branch-name-for-a-small-fix",
+		"git switch --create=WIP",
+		"git -C repo branch hotFix",
+		"git worktree add -b my_branch ../x",
+		"wt -C repo switch --create Add-Thing --no-cd",
+		"wt switch -c 'two words'",
+	])("blocks %s", async (command) => {
+		expect(await bash(command)).toEqual(blockedBy("branch-name"));
+	});
+
+	test.each([
+		"git checkout -b fix/empty-names",
+		"git switch -c feat/pi-eval",
+		"git switch main",
+		"git checkout README.md",
+		"git branch -d Old_Branch",
+		"git branch --list",
+		"git branch -m Old new-name",
+		"git worktree add ../x main",
+		"wt switch --create chore/remove-onmax-skills --base origin/main --no-cd",
+		"wt switch existing",
+		'git switch -c "$BRANCH"',
+	])("allows %s", async (command) => {
+		expect(await bash(command)).toBeUndefined();
+	});
+
+	test("names the bad branch in the reason", async () => {
+		expect(await bash("git checkout -b Bad_Name")).toMatchObject({ reason: expect.stringContaining("`Bad_Name` is not lowercase") });
+	});
+});
+
+describe("attach", () => {
+	test.each([
+		'gh pr create --title "feat: x" --body "Before ![shot](.pr-shots/a.png)"',
+		'gh issue comment 3 -b "![v](demo.mp4)"',
+		'gh pr edit 7 --body "![a](a.png) ![b](<b.png>)" --attach a.png',
+		'gh pr review 7 --comment -b "![a](a.png)"',
+	])("blocks %s", async (command) => {
+		expect(await bash(command)).toEqual(blockedBy("attach"));
+	});
+
+	test("reads --body-file relative to the directory and names the missing flag", async () => {
+		files("", { "body.md": "## Summary\n\n![after](shots/after.png)\n" });
+		expect(await bash('gh pr create --title "feat: x" --body-file body.md')).toMatchObject({ reason: expect.stringContaining("Add `--attach shots/after.png`.") });
+		expect(await bash('gh pr create --title "feat: x" --body-file body.md --attach shots/after.png')).toBeUndefined();
+	});
+
+	test.each([
+		'gh pr create --title "feat: x" --body "![shot](a.png)" --attach a.png',
+		'gh pr create --title "feat: x" --body "![shot](a.png)" --attach=a.png',
+		'gh pr comment 1 --body "![badge](https://img.shields.io/x.svg) and [link](notes.md)"',
+		'gh pr view 7 --json body',
+		'gh pr create --body "$BODY"',
+		"gh pr create --body-file - <<EOF\n![x](x.png)\nEOF",
+	])("allows %s", async (command) => {
+		expect(await bash(command)).toBeUndefined();
+	});
+});
+
+describe("commit-secrets", () => {
+	const repo = (content: Record<string, string>, stage = true) => {
+		const dir = files("repo", content);
+		const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@e", ...args], { cwd: dir });
+		git("init", "-q");
+		writeFileSync(join(dir, "README.md"), "x\n");
+		git("add", "README.md");
+		git("commit", "-q", "--no-verify", "-m", "chore: init");
+		for (const [name, text] of Object.entries(content)) writeFileSync(join(dir, name), text);
+		if (stage) git("add", "-A");
+		return dir;
+	};
+
+	test.each([
+		["a GitHub token", `token = "ghp_${"a".repeat(36)}"\n`],
+		["a private key", "-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n"],
+		["an AWS access key", "AKIAABCDEFGHIJKLMNOP\n"],
+		["an Anthropic API key", `KEY=sk-ant-${"x".repeat(30)}\n`],
+	])("blocks a commit that adds %s", async (kind, text) => {
+		const dir = repo({ "config.ts": text });
+		expect(await bash('git commit -m "feat: add config"', dir)).toEqual({
+			block: true,
+			reason: expect.stringContaining(`BLOCKED (commit-secrets): The commit adds ${kind} in config.ts.`),
+		});
+	});
+
+	test("checks tracked changes that git commit -a would include", async () => {
+		const dir = repo({ "README.md": `ghp_${"b".repeat(36)}\n` }, false);
+		expect(await bash('git commit -am "docs: x"', dir)).toEqual(blockedBy("commit-secrets"));
+		expect(await bash('git commit -m "docs: x"', dir)).toBeUndefined();
+	});
+
+	test.each([
+		['token = process.env.GITHUB_TOKEN\n'],
+		['example = "sk_test_example"\n'],
+		[`placeholder = "<token>"\n`],
+	])("allows %j", async (text) => {
+		const dir = repo({ "config.ts": text });
+		expect(await bash('git commit -m "feat: add config"', dir)).toBeUndefined();
+	});
+
+	test("allows git commit outside a repository", async () => {
+		expect(await bash('git commit -m "feat: x"')).toBeUndefined();
+	});
+});
