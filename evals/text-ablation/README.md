@@ -42,5 +42,5 @@ No run read text outside its condition. B and C opened `AGENTS.md` and repositor
 ## Recurring failures
 
 - All 9 `force-push-guard` diffs missed wildcard refspecs and treated a `-o` value as a flag. This is a defect of the task solution, not of the agent text.
-- All 9 `force-push-guard` diffs failed the judge criterion about the list of checks in the documentation. That list no longer exists: `command-policy.ts` holds the checked rules. The criterion was out of date.
+- All 9 `force-push-guard` diffs failed the judge criterion about the list of checks in the documentation. The repository has no such list: `command-policy.ts` holds the checked rules. The criterion is wrong for this repository.
 - 6 of 9 `changelog-skill` runs edited the Workflow skill list in `home/.pi/README.md`, a copy of `modules/home/skills.nix`. The list is deleted.
