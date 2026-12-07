@@ -15,31 +15,23 @@ Work without human approval. Where a rule or a skill says to ask, pause, or wait
 - Lean on the dependencies already in the project before writing your own implementation or adding packages. Check a library's documentation and types before you conclude that it lacks a capability.
 - Make architectural decisions for the long term. Build only what you intend to keep.
 - When repository documentation and existing code disagree, follow the conventions in the existing code. Report each inconsistency in the final reply.
-- Always talk in ASD-STE100 Simplified Technical English. Always read CONTEXT.md files, and use their ubiquitous language.
+- Always talk in ASD-STE100 Simplified Technical English. Use the ubiquitous language of the CONTEXT.md files in your context.
 - Write human-facing prose (PR bodies, issues, docs, READMEs, release notes, review comments) with the `sepia` skill. Code, commit messages, and agent instructions keep their own rules.
-- Use short, descriptive branch names.
 - Default to no code comments. Add one only to explain a constraint, workaround, or bug link that the code cannot express.
 - Test the real implementation, and state the expected behavior directly in each test.
+- Code, comments, docs, tests, commit messages, and PR bodies describe the present; Git history holds the past.
 - Run the documented checks that apply to the change. If local checkers disagree, use the checker required by CI as the authority.
 
 # GitHub
 
 - Write to GitHub where other people see it (comments, reviews, labels, closes, merges) only when the task calls for it. Treat "check only", "plan first", and "do not post" as read-only instructions: draft, show, and change nothing.
 - Before you open or push a PR, review its full diff yourself. Validate each review finding before you act on it.
-- To put an image or video in an issue, PR, or comment, use `--attach <path>` on `gh issue create|edit|comment` or `gh pr create|edit|comment`. Write `![alt](<path>)` in the body with the same local path, and `gh` uploads the file and replaces the path with its URL. Do not upload files another way.
 - Keep the PR body current. After you push more work to an open PR, rewrite the body with `gh pr edit` in the same turn. The work is done when every summary item, note, and test result in the body matches the final diff.
 - Write review findings as short, direct comments. Explain the defect, when it occurs, and why it matters.
 - Write replies to review comments as short, factual responses. State the change made or the reason for disagreement.
 
-# Herdr
-
-Follow the preloaded Poteto Mode instructions by default. Respect explicit mode off and the human's restrictions on scope, worktrees, delegation, and external actions. The system prompt holds the Poteto Mode and Herdr skill bodies, so read only their task-specific references. Inside Herdr (`HERDR_ENV=1`), run `herdr --skill` only when the system prompt lacks the Herdr skill.
-
-- To run other agents, follow the `cowork` skill. It finds the host (Herdr, the Herdr app, Rex, Paseo, or T3 Code). When it finds none, work alone in the current checkout, say that no agent host is available, and continue.
-
 # Safety
 
-- Never commit secrets such as tokens or keys.
 - Treat third-party packages, extensions, and scripts as untrusted code. Read them before you run them.
 
 # Kioku Memory
@@ -54,14 +46,6 @@ Kioku (https://kioku.maint.workers.dev) is my long-term memory, shared by all my
 - Forget only when I ask. Archive by default. Delete for good only when I clearly say so.
 - If Kioku is down or a save fails, tell me and show the text that was not saved.
 
-# Checked rules
+# Corrections
 
-Tools enforce these rules, and a blocked command's message states the rule:
-
-- `extensions/command-policy.ts`: one entry in `RULES` per rule, for shell commands and tool calls.
-- `extensions/git-interceptor.ts`: Git hooks run on every commit, and Git never opens an editor.
-- `scripts/check-docs.sh` and `scripts/check-agent-docs.py` in this repository's CI: Markdown describes the present, and skills and links stay valid.
-
-Code, comments, docs, tests, commit messages, and PR bodies describe the present; Git history holds the past.
-
-When the human corrects you, fix the mistake and record the rule. When a tool can catch it, add a `RULES` entry or a script check with a test. Otherwise, add it to the matching section. Remove a rule when its mistake cannot happen.
+When the human corrects you, fix the mistake and record the rule. When a tool can catch it, add a check with a test: a `RULES` entry in `extensions/command-policy.ts` for commands and tool calls, or a script that this repository's CI runs. Otherwise, add it to the matching section of this file. Remove a rule when its mistake cannot happen.
