@@ -87,7 +87,8 @@ Stop OrbStack before you start Colima to avoid competing Docker contexts.
 ```
 nix fmt                          # format and lint Nix files (nixfmt, deadnix, statix)
 nix run .#darwin-rebuild         # pinned darwin-rebuild
-scripts/check.sh                 # eval-only check of all flake outputs
+scripts/verify.sh [feature ...]  # run checks and keep evidence in .verify/
+scripts/test-verify.sh           # test verify.sh
 scripts/check-docs.sh            # fail on Markdown that narrates history
 scripts/test-check-docs.sh       # test check-docs.sh
 scripts/check-agent-docs.py      # fail on invalid skills, broken links, or unlinked skills
