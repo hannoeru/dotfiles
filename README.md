@@ -92,6 +92,8 @@ scripts/check-docs.sh            # fail on Markdown that narrates history
 scripts/test-check-docs.sh       # test check-docs.sh
 scripts/check-agent-docs.py      # fail on invalid skills, broken links, or unlinked skills
 scripts/test-check-agent-docs.py # test check-agent-docs.py
+scripts/audit-pi-context.py      # measure Pi's fixed prompt and skill and tool use from session logs
+scripts/test-audit-pi-context.py # test audit-pi-context.py
 ```
 
 A scheduled workflow opens a pull request every Monday to update `flake.lock`.
