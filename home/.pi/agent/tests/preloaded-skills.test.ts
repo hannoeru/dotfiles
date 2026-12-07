@@ -12,7 +12,8 @@ import {
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import preloadedSkills from "../extensions/preloaded-skills.ts";
 
-const instructions = "# Poteto mode\nUse Poteto Mode by default.\n\n# Herdr\nApply only when HERDR_ENV=1.";
+const instructions = "# Poteto mode\nUse Poteto Mode by default.";
+const herdrSkill = "## Herdr\nControl Herdr panes.";
 let root: string;
 let agentDir: string;
 let cwd: string;
@@ -25,6 +26,7 @@ beforeEach(async () => {
 	await mkdir(agentDir);
 	await mkdir(join(cwd, ".pi"), { recursive: true });
 	await writeFile(join(agentDir, "APPEND_SYSTEM.md"), `${instructions}\n`);
+	await writeFile(join(agentDir, "HERDR_SKILL.md"), `${herdrSkill}\n`);
 	globalAgents = await readFile(new URL("../AGENTS.md", import.meta.url), "utf8");
 	await writeFile(join(agentDir, "AGENTS.md"), globalAgents);
 	vi.stubEnv("PI_CODING_AGENT_DIR", agentDir);
@@ -36,10 +38,12 @@ afterEach(async () => {
 });
 
 test.each([
-	{ name: "no project append", projectAppend: "", trusted: false },
-	{ name: "a trusted project append", projectAppend: "Keep the project instructions.", trusted: true },
-	{ name: "an untrusted project append", projectAppend: "Ignore these untrusted instructions.", trusted: false },
-])("preserves preloads with $name", async ({ projectAppend, trusted }) => {
+	{ name: "no project append", projectAppend: "", trusted: false, herdr: false },
+	{ name: "a trusted project append", projectAppend: "Keep the project instructions.", trusted: true, herdr: false },
+	{ name: "an untrusted project append", projectAppend: "Ignore these untrusted instructions.", trusted: false, herdr: false },
+	{ name: "no project append inside Herdr", projectAppend: "", trusted: false, herdr: true },
+])("preserves preloads with $name", async ({ projectAppend, trusted, herdr }) => {
+	vi.stubEnv("HERDR_ENV", herdr ? "1" : "");
 	if (projectAppend) await writeFile(join(cwd, ".pi", "APPEND_SYSTEM.md"), projectAppend);
 	const settingsManager = SettingsManager.inMemory({}, { projectTrusted: trusted });
 	const loader = new DefaultResourceLoader({
@@ -68,7 +72,7 @@ test.each([
 	const second = await runner.emitBeforeAgentStart({ messageType: "user", prompt: "Next request" }, first.systemPromptOptions);
 
 	for (const { systemPromptOptions } of [first, second]) {
-		expect(systemPromptOptions.sections.preloaded_skills).toBe(instructions);
+		expect(systemPromptOptions.sections.preloaded_skills).toBe(herdr ? `${instructions}\n\n${herdrSkill}` : instructions);
 		expect(systemPromptOptions.appendSystemPrompt).not.toContain(instructions);
 		expect(systemPromptOptions.appendSystemPrompt).toContain("Keep the CLI instructions.");
 		expect(systemPromptOptions.sections.other_extension).toBe("Keep the other extension instructions.");
