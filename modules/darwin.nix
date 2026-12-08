@@ -27,7 +27,6 @@ let
     "1password-cli"
     "alt-tab"
     "appcleaner"
-    "bettertouchtool"
     "google-drive"
     "keka"
     "mos"
