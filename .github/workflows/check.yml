@@ -17,9 +17,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
       - run: python3 -I scripts/test-audit-pi-context.py
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: DeterminateSystems/nix-installer-action@v23
       # Eval-only: catches broken flake outputs for every system without building.
       - run: nix flake check --all-systems --no-build
       - run: scripts/test-verify.sh
@@ -27,8 +27,8 @@ jobs:
   format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: actions/checkout@v7.0.1
+      - uses: DeterminateSystems/nix-installer-action@v23
       - run: nix fmt -- --ci
 
   home:
@@ -41,8 +41,8 @@ jobs:
             suffix: -aarch64
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: actions/checkout@v7.0.1
+      - uses: DeterminateSystems/nix-installer-action@v23
       - run: nix build --no-link ".#homeConfigurations.ephemeral${{ matrix.suffix }}.activationPackage"
       - run: nix build --no-link ".#homeConfigurations.hanlee@ubuntu${{ matrix.suffix }}.activationPackage"
       - run: |
@@ -53,7 +53,7 @@ jobs:
   darwin:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - uses: actions/checkout@v7.0.1
+      - uses: DeterminateSystems/nix-installer-action@v23
       - run: nix build --no-link .#darwinConfigurations.Han-MBP.system
       - run: nix build --no-link .#darwinConfigurations.work.system

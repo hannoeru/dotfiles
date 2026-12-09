@@ -4,7 +4,11 @@
   programs.gh = {
     enable = true;
     gitCredentialHelper.enable = true;
-    extensions = [ pkgs.gh-poi ];
+    extensions = with pkgs; [
+      gh-actions-lock
+      gh-poi
+      gh-stack
+    ];
     settings = {
       git_protocol = "https";
       expiring_credentials = "enabled";
