@@ -36,6 +36,20 @@ let
     "syntax-highlight"
     "thaw"
   ];
+
+  churnFolders = [
+    "Library/Caches"
+    "Library/pnpm"
+    "Library/Application Support/Claude"
+    "Library/Application Support/Codex"
+    "Library/Application Support/Cursor"
+    "Library/Application Support/Antigravity"
+    ".claude"
+    ".codex"
+    ".cursor"
+    ".gemini"
+    ".grok"
+  ];
 in
 {
   nixpkgs.hostPlatform = "aarch64-darwin";
@@ -185,6 +199,24 @@ in
     # 18 shows the Battery module in the menu bar, 24 hides it.
     launchctl asuser "$uid" sudo -u ${machine.username} \
       defaults -currentHost write com.apple.controlcenter Battery -int 18
+
+    for folder in ${lib.escapeShellArgs churnFolders}; do
+      path="/Users/${machine.username}/$folder"
+      if [ -L "$path" ]; then
+        echo "warning: $path is a symlink; exclude its target instead" >&2
+        continue
+      fi
+      [ -d "$path" ] || continue
+      if ! /usr/libexec/PlistBuddy -c 'Print :SkipPaths' /Library/Preferences/com.apple.TimeMachine.plist 2>/dev/null \
+        | grep -Fxq "    $path"; then
+        tmutil addexclusion -p "$path" \
+          || echo "warning: could not exclude $path from Time Machine; give the terminal Full Disk Access" >&2
+      fi
+      if [ -n "$(launchctl asuser "$uid" sudo -u ${machine.username} \
+        mdfind -onlyin "$path" 'kMDItemContentTypeTree == "public.item"' 2>/dev/null | head -n 1)" ]; then
+        echo "warning: Spotlight indexes $path; add it in System Settings > Spotlight > Search Privacy" >&2
+      fi
+    done
   '';
 
   homebrew = {
