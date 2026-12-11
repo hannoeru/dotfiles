@@ -49,6 +49,21 @@ let
     ".cursor"
     ".gemini"
     ".grok"
+    ".cache"
+    ".npm"
+    ".local/share/mise"
+    ".vscode"
+    ".vscode-insiders"
+    "Library/Application Support/Code"
+    "Library/Developer/Xcode/DerivedData"
+    "Library/Developer/CoreSimulator"
+  ];
+
+  personalBackupExclusions = [
+    "Downloads"
+    "Creative Cloud Files"
+    "Music/Music/Media.localized/Music"
+    "Applications (Parallels)"
   ];
 in
 {
@@ -200,7 +215,9 @@ in
     launchctl asuser "$uid" sudo -u ${machine.username} \
       defaults -currentHost write com.apple.controlcenter Battery -int 18
 
-    for folder in ${lib.escapeShellArgs churnFolders}; do
+    for folder in ${
+      lib.escapeShellArgs (churnFolders ++ lib.optionals machine.personal personalBackupExclusions)
+    }; do
       path="/Users/${machine.username}/$folder"
       if [ -L "$path" ]; then
         echo "warning: $path is a symlink; exclude its target instead" >&2
@@ -212,6 +229,11 @@ in
         tmutil addexclusion -p "$path" \
           || echo "warning: could not exclude $path from Time Machine; give the terminal Full Disk Access" >&2
       fi
+    done
+
+    for folder in ${lib.escapeShellArgs churnFolders}; do
+      path="/Users/${machine.username}/$folder"
+      [ -d "$path" ] && [ ! -L "$path" ] || continue
       if [ -n "$(launchctl asuser "$uid" sudo -u ${machine.username} \
         mdfind -onlyin "$path" 'kMDItemContentTypeTree == "public.item"' 2>/dev/null | head -n 1)" ]; then
         echo "warning: Spotlight indexes $path; add it in System Settings > Spotlight > Search Privacy" >&2
