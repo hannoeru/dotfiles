@@ -28,10 +28,11 @@ let
     '';
   zoxideInit = initScript "zoxide" "init zsh ${lib.escapeShellArgs config.programs.zoxide.options}";
   worktrunkInit = initScript "worktrunk" "config shell init zsh";
-  # Use stock Starship init when it avoids spawning processes for the managed
-  # continuation prompt and the empty right prompt. Custom configs need full init.
+  # Drop the PROMPT2 rewrite once nixpkgs includes lazy continuation prompts.
+  # https://github.com/starship/starship/pull/7964
+  # Use stock init once it also skips the extra process for an empty right prompt.
   # https://github.com/hannoeru/dotfiles/pull/124
-  # Starship #7772 streams both prompt sides in one process. PROMPT2 stays separate.
+  # Starship #7772 streams both prompt sides in one process.
   # https://github.com/starship/starship/pull/7772
   starship = lib.getExe config.programs.starship.package;
   starshipConfig = config.home.file.${config.programs.starship.configPath}.source;
@@ -40,7 +41,7 @@ let
     export HOME="$TMPDIR" STARSHIP_SHELL=zsh STARSHIP_CONFIG=${starshipConfig}
     cp ${starshipFullInit} init.zsh
     chmod u+w init.zsh
-    grep -q '^PROMPT2="$(.* prompt --continuation)"$' init.zsh
+    grep -q '^PROMPT2=' init.zsh
     grep -q '^RPROMPT=.* prompt --right ' init.zsh
     if ! grep -q '^right_format *=' "$STARSHIP_CONFIG"; then
       sed -i 's/^RPROMPT=.*/RPROMPT=/' init.zsh
