@@ -1,9 +1,33 @@
-{ config, lib, ... }:
-
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  initScript =
+    name: args:
+    pkgs.runCommand "zsh-${name}-init.zsh" { } ''
+      export HOME="$TMPDIR"
+      ${lib.getExe config.programs.${name}.package} ${args} > "$out"
+    '';
+  zoxideInit = initScript "zoxide" "init zsh ${lib.escapeShellArgs config.programs.zoxide.options}";
+  worktrunkInit = initScript "worktrunk" "config shell init zsh";
+  starshipInit = initScript "starship" "init zsh --print-full-init";
+  direnvInit = initScript "direnv" "hook zsh";
+in
+{
+  programs.zoxide.enableZshIntegration = false;
+  programs.worktrunk.enableZshIntegration = false;
+  programs.starship.enableZshIntegration = false;
+
   programs.zsh = {
     enable = true;
     dotDir = "${config.home.homeDirectory}/.config/zsh";
+
+    # Ubuntu's /etc/zsh/zshrc checks this before it runs compinit.
+    envExtra = lib.mkIf pkgs.stdenv.hostPlatform.isLinux "skip_global_compinit=1";
 
     history = {
       path = "$HOME/.zsh_history";
@@ -98,6 +122,17 @@
         typeset -gU cdpath fpath mailpath path
       '')
 
+      (lib.mkOrder 851 "source ${zoxideInit}")
+
+      (lib.mkOrder 990 ''
+        source ${worktrunkInit}
+        if [[ "$TERM" != "dumb" && "$TERM" != "linux" ]]; then
+          source ${starshipInit}
+        fi
+      '')
+
+      (lib.mkOrder 1010 "source ${direnvInit}")
+
       # Rex puts its CLI first on PATH; the startup above reorders PATH.
       # https://www.superlogical.com/rex/docs/automate/cli#nix
       (lib.mkOrder 1500 ''
@@ -109,7 +144,7 @@
 
     profileExtra = ''
       # init homebrew
-      if [ $(uname) = "Darwin" ]; then
+      if [[ $OSTYPE == darwin* ]]; then
         if [ -e "/opt/homebrew/bin/brew" ]; then
           eval "$(/opt/homebrew/bin/brew shellenv)"
         elif [ -e "/usr/local/bin/brew" ]; then
@@ -119,11 +154,11 @@
 
       # export HOMEBREW_NO_ENV_HINTS=true
       if type brew &>/dev/null; then
-        FPATH="$(brew --prefix)/share/zsh/site-functions:''${FPATH}"
+        FPATH="''${HOMEBREW_PREFIX:-$(brew --prefix)}/share/zsh/site-functions:''${FPATH}"
       fi
 
       # better defaults
-      if [ $(uname) = "Darwin" ]; then
+      if [[ $OSTYPE == darwin* ]]; then
         export BROWSER='open'
       fi
 

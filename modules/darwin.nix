@@ -64,6 +64,8 @@ in
     shell = pkgs.zsh;
   };
   environment.shells = [ pkgs.zsh ];
+  # Home Manager runs compinit with the full fpath. Two different paths invalidate the same dump.
+  programs.zsh.enableGlobalCompInit = false;
 
   # Keep Touch ID for sudo.
   security.pam.services.sudo_local.touchIdAuth = true;

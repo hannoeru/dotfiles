@@ -5,7 +5,7 @@
     enable = true;
     nix-direnv.enable = true;
     enableBashIntegration = true;
-    enableZshIntegration = true;
+    enableZshIntegration = false;
     config.whitelist.prefix = [ "${config.home.homeDirectory}/projects/" ];
   };
 }
