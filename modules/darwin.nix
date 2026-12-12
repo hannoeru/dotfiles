@@ -64,7 +64,10 @@ in
     shell = pkgs.zsh;
   };
   environment.shells = [ pkgs.zsh ];
-  # Home Manager runs compinit with the full fpath. Two different paths invalidate the same dump.
+  # Let Home Manager run compinit once with the full fpath. Drop this when
+  # nix-darwin skips global compinit by default. Different paths invalidate the dump.
+  # https://github.com/nix-darwin/nix-darwin/issues/855
+  # https://github.com/nix-community/home-manager/issues/910
   programs.zsh.enableGlobalCompInit = false;
 
   # Keep Touch ID for sudo.

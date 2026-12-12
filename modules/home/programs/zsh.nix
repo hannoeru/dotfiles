@@ -6,7 +6,8 @@
 }:
 
 let
-  # The nixpkgs revision lacks the kg, kd, kgnow and kcgetns aliases.
+  # Drop the pin when nixpkgs includes the kg, kd, kgnow and kcgetns aliases.
+  # https://github.com/hannoeru/dotfiles/pull/123
   ohMyZsh = pkgs.fetchFromGitHub {
     owner = "ohmyzsh";
     repo = "ohmyzsh";
@@ -14,8 +15,9 @@ let
     hash = "sha256-WhBdqH02ClJW/K8040/DQYzCWkmL1VRRbKY01RVGYw4=";
   };
 
-  # Both plugins look for their manuals beside the scripts. The source also retains
-  # both licenses (CC BY-NC-SA 4.0 with Hippocratic License terms).
+  # Use the package once it installs both plugins with their manuals beside
+  # the scripts and both licenses (CC BY-NC-SA 4.0 with Hippocratic License terms).
+  # https://github.com/hannoeru/dotfiles/pull/123
   abbr = pkgs.zsh-abbr.src;
 
   initScript =
@@ -26,9 +28,11 @@ let
     '';
   zoxideInit = initScript "zoxide" "init zsh ${lib.escapeShellArgs config.programs.zoxide.options}";
   worktrunkInit = initScript "worktrunk" "config shell init zsh";
-  # Starship prints PROMPT2 once per shell from the managed config, and an
-  # empty right prompt when the config has no right_format, so the build
-  # computes both instead of a starship process per shell or prompt.
+  # Use stock Starship init when it avoids spawning processes for the managed
+  # continuation prompt and the empty right prompt. Custom configs need full init.
+  # https://github.com/hannoeru/dotfiles/pull/124
+  # Starship #7772 streams both prompt sides in one process. PROMPT2 stays separate.
+  # https://github.com/starship/starship/pull/7772
   starship = lib.getExe config.programs.starship.package;
   starshipConfig = config.home.file.${config.programs.starship.configPath}.source;
   starshipFullInit = initScript "starship" "init zsh --print-full-init";
@@ -49,8 +53,12 @@ let
   mise = lib.getExe config.programs.mise.package;
 in
 {
+  # Restore both integrations when Home Manager prebuilds their scripts
+  # with our options. This avoids two processes per shell.
+  # https://github.com/nix-community/home-manager/pull/10307
   programs.zoxide.enableZshIntegration = false;
   programs.worktrunk.enableZshIntegration = false;
+
   programs.starship.enableZshIntegration = false;
   programs.mise.enableZshIntegration = false;
 
@@ -58,10 +66,10 @@ in
     enable = true;
     dotDir = "${config.home.homeDirectory}/.config/zsh";
 
-    # Apple's and Nix's zsh, and a zsh that inherits FPATH, find different
-    # completion files. Each keeps its own dump, because a shared dump is
-    # rebuilt at each switch. compinit still audits every directory.
-    # `mise activate` starts here so that it runs during compinit.
+    # Keep separate dumps until Apple and Nix zsh see the same completions
+    # with and without inherited FPATH. Switching otherwise rebuilds the dump.
+    # Keep the permission audit and overlap it with mise activation.
+    # https://github.com/hannoeru/dotfiles/pull/124
     completionInit = ''
       _mise_activate_inputs="$PWD:$PATH"
       exec {_mise_activate_fd}< <(_out="$(${mise} activate zsh)" && print -rN -- "$_out")
@@ -69,14 +77,15 @@ in
       unset _zcompdump_suffix
     '';
 
-    # Homebrew's shellenv exports FPATH, so a child zsh starts with the
-    # parent's completion directories. Check before .zprofile runs.
+    # Detect inherited FPATH before Homebrew exports it in .zprofile.
+    # Remove this check with the separate dumps above.
     envExtra = ''
       if [[ ''${(t)FPATH} == *export* ]]; then
         _zcompdump_suffix=-inherited
       fi
     ''
-    # Ubuntu's /etc/zsh/zshrc checks this before it runs compinit.
+    # Skip the duplicate run until Ubuntu stops calling compinit globally.
+    # https://github.com/nix-community/home-manager/issues/3965
     + lib.optionalString pkgs.stdenv.hostPlatform.isLinux "skip_global_compinit=1\n";
 
     history = {
@@ -128,6 +137,9 @@ in
     };
 
     initContent = lib.mkMerge [
+      # Load plugins directly until Oh My Zsh can set fpath before Home Manager
+      # runs compinit and leave completion initialization to Home Manager.
+      # https://github.com/hannoeru/dotfiles/pull/123
       (lib.mkOrder 550 ''
         export ZSH="${ohMyZsh}"
         : ''${ZSH_CUSTOM:=$ZSH/custom}
@@ -140,6 +152,10 @@ in
         ''}
       '')
 
+      # Revisit deferring kubectl when it stops regenerating completions on load.
+      # https://github.com/ohmyzsh/ohmyzsh/pull/14242
+      # Keep -mp until deferred tasks skip redundant prompt hooks by default.
+      # https://github.com/hannoeru/dotfiles/pull/124
       (lib.mkOrder 600 ''
         autoload -Uz colors && colors
         zstyle ':omz:alpha:lib:git' async-prompt no
@@ -196,8 +212,9 @@ in
         fi
       '')
 
-      # Use the activation script from before compinit only if it completed (it
-      # ends with a NUL) and PATH and the directory are still the same.
+      # Restore normal activation when overlapping compinit no longer saves time.
+      # Reuse only complete (NUL-terminated) output for the same PWD and PATH.
+      # https://github.com/hannoeru/dotfiles/pull/124
       (lib.mkOrder 1000 ''
         if [[ "$PWD:$PATH" == "$_mise_activate_inputs" ]] &&
           IFS= read -r -d "" -u $_mise_activate_fd _mise_activate; then
@@ -214,17 +231,12 @@ in
 
       # Rex puts its CLI first on PATH; the startup above reorders PATH.
       # https://www.superlogical.com/rex/docs/automate/cli#nix
-      # mise skips hook-env at the first prompt only if PATH is the one that it
-      # saved at activation. When only Rex changed PATH, update that copy.
-      # Later hook-env runs keep Rex first.
+      # Let mise refresh after this prepend. Commands in project variables
+      # can now resolve to different executables.
+      # https://github.com/jdx/mise/pull/11134
       (lib.mkOrder 1500 ''
         if [ -n "$REX_BIN_DIR" ]; then
-          if [[ -v __MISE_ZSH_ACTIVATE_PATH && "$PATH" == "$__MISE_ZSH_ACTIVATE_PATH" ]]; then
-            export PATH="$REX_BIN_DIR:$PATH"
-            export __MISE_ZSH_ACTIVATE_PATH="$PATH"
-          else
-            export PATH="$REX_BIN_DIR:$PATH"
-          fi
+          export PATH="$REX_BIN_DIR:$PATH"
         fi
       '')
     ];
