@@ -6,7 +6,8 @@
 }:
 
 let
-  # The nixpkgs revision lacks the kg, kd, kgnow and kcgetns aliases.
+  # Drop the pin when nixpkgs includes the kg, kd, kgnow and kcgetns aliases.
+  # https://github.com/hannoeru/dotfiles/pull/123
   ohMyZsh = pkgs.fetchFromGitHub {
     owner = "ohmyzsh";
     repo = "ohmyzsh";
@@ -14,8 +15,9 @@ let
     hash = "sha256-WhBdqH02ClJW/K8040/DQYzCWkmL1VRRbKY01RVGYw4=";
   };
 
-  # Both plugins look for their manuals beside the scripts. The source also retains
-  # both licenses (CC BY-NC-SA 4.0 with Hippocratic License terms).
+  # Use the package once it installs both plugins with their manuals beside
+  # the scripts and both licenses (CC BY-NC-SA 4.0 with Hippocratic License terms).
+  # https://github.com/hannoeru/dotfiles/pull/123
   abbr = pkgs.zsh-abbr.src;
 
   initScript =
@@ -26,20 +28,65 @@ let
     '';
   zoxideInit = initScript "zoxide" "init zsh ${lib.escapeShellArgs config.programs.zoxide.options}";
   worktrunkInit = initScript "worktrunk" "config shell init zsh";
-  starshipInit = initScript "starship" "init zsh --print-full-init";
+  # Use stock Starship init when it avoids spawning processes for the managed
+  # continuation prompt and the empty right prompt. Custom configs need full init.
+  # https://github.com/hannoeru/dotfiles/pull/124
+  # Starship #7772 streams both prompt sides in one process. PROMPT2 stays separate.
+  # https://github.com/starship/starship/pull/7772
+  starship = lib.getExe config.programs.starship.package;
+  starshipConfig = config.home.file.${config.programs.starship.configPath}.source;
+  starshipFullInit = initScript "starship" "init zsh --print-full-init";
+  starshipInit = pkgs.runCommand "zsh-starship-managed-init.zsh" { } ''
+    export HOME="$TMPDIR" STARSHIP_SHELL=zsh STARSHIP_CONFIG=${starshipConfig}
+    cp ${starshipFullInit} init.zsh
+    chmod u+w init.zsh
+    grep -q '^PROMPT2="$(.* prompt --continuation)"$' init.zsh
+    grep -q '^RPROMPT=.* prompt --right ' init.zsh
+    if ! grep -q '^right_format *=' "$STARSHIP_CONFIG"; then
+      sed -i 's/^RPROMPT=.*/RPROMPT=/' init.zsh
+    fi
+    sed -i '/^PROMPT2=/d' init.zsh
+    ${lib.getExe pkgs.zsh} -fc 'print -r -- "PROMPT2=''${(q+)1}"' _ "$(${starship} prompt --continuation)" >> init.zsh
+    mv init.zsh "$out"
+  '';
   direnvInit = initScript "direnv" "hook zsh";
+  mise = lib.getExe config.programs.mise.package;
 in
 {
+  # Restore both integrations when Home Manager prebuilds their scripts
+  # with our options. This avoids two processes per shell.
+  # https://github.com/nix-community/home-manager/pull/10307
   programs.zoxide.enableZshIntegration = false;
   programs.worktrunk.enableZshIntegration = false;
+
   programs.starship.enableZshIntegration = false;
+  programs.mise.enableZshIntegration = false;
 
   programs.zsh = {
     enable = true;
     dotDir = "${config.home.homeDirectory}/.config/zsh";
 
-    # Ubuntu's /etc/zsh/zshrc checks this before it runs compinit.
-    envExtra = lib.mkIf pkgs.stdenv.hostPlatform.isLinux "skip_global_compinit=1";
+    # Keep separate dumps until Apple and Nix zsh see the same completions
+    # with and without inherited FPATH. Switching otherwise rebuilds the dump.
+    # Keep the permission audit and overlap it with mise activation.
+    # https://github.com/hannoeru/dotfiles/pull/124
+    completionInit = ''
+      _mise_activate_inputs="$PWD:$PATH"
+      exec {_mise_activate_fd}< <(_out="$(${mise} activate zsh)" && print -rN -- "$_out")
+      autoload -U compinit && compinit -d "''${ZDOTDIR:-$HOME}/.zcompdump-$ZSH_VERSION''${_zcompdump_suffix-}"
+      unset _zcompdump_suffix
+    '';
+
+    # Detect inherited FPATH before Homebrew exports it in .zprofile.
+    # Remove this check with the separate dumps above.
+    envExtra = ''
+      if [[ ''${(t)FPATH} == *export* ]]; then
+        _zcompdump_suffix=-inherited
+      fi
+    ''
+    # Skip the duplicate run until Ubuntu stops calling compinit globally.
+    # https://github.com/nix-community/home-manager/issues/3965
+    + lib.optionalString pkgs.stdenv.hostPlatform.isLinux "skip_global_compinit=1\n";
 
     history = {
       path = "$HOME/.zsh_history";
@@ -90,6 +137,9 @@ in
     };
 
     initContent = lib.mkMerge [
+      # Load plugins directly until Oh My Zsh can set fpath before Home Manager
+      # runs compinit and leave completion initialization to Home Manager.
+      # https://github.com/hannoeru/dotfiles/pull/123
       (lib.mkOrder 550 ''
         export ZSH="${ohMyZsh}"
         : ''${ZSH_CUSTOM:=$ZSH/custom}
@@ -102,6 +152,10 @@ in
         ''}
       '')
 
+      # Revisit deferring kubectl when it stops regenerating completions on load.
+      # https://github.com/ohmyzsh/ohmyzsh/pull/14242
+      # Keep -mp until deferred tasks skip redundant prompt hooks by default.
+      # https://github.com/hannoeru/dotfiles/pull/124
       (lib.mkOrder 600 ''
         autoload -Uz colors && colors
         zstyle ':omz:alpha:lib:git' async-prompt no
@@ -113,11 +167,15 @@ in
         ''}
 
         source ${pkgs.zsh-defer}/share/zsh-defer/zsh-defer.plugin.zsh
-        zsh-defer source "$ZSH/plugins/kubectl/kubectl.plugin.zsh"
-        zsh-defer source ${abbr}/zsh-abbr.plugin.zsh
-        zsh-defer source ${abbr}/zsh-job-queue/zsh-job-queue.plugin.zsh
-        zsh-defer source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-        zsh-defer source ${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+        # -mp: these plugins change neither the prompt nor the environment, so a
+        # task does not rerun the precmd hooks (mise, direnv) and Starship.
+        # Autosuggestions wraps only the widgets that exist when it starts, and
+        # it normally starts from precmd, so it loads last and starts here.
+        zsh-defer -mp source "$ZSH/plugins/kubectl/kubectl.plugin.zsh"
+        zsh-defer -mp source ${abbr}/zsh-abbr.plugin.zsh
+        zsh-defer -mp source ${abbr}/zsh-job-queue/zsh-job-queue.plugin.zsh
+        zsh-defer -mp source ${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+        zsh-defer -mp -c "source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh && _zsh_autosuggest_start"
 
         # not covered by programs.zsh.history
         setopt INC_APPEND_HISTORY
@@ -145,14 +203,37 @@ in
       (lib.mkOrder 990 ''
         source ${worktrunkInit}
         if [[ "$TERM" != "dumb" && "$TERM" != "linux" ]]; then
-          source ${starshipInit}
+          # The managed init has the prompts of the managed config built in.
+          if [[ ''${STARSHIP_CONFIG:-$HOME/.config/starship.toml} -ef ${starshipConfig} ]]; then
+            source ${starshipInit}
+          else
+            source ${starshipFullInit}
+          fi
         fi
+      '')
+
+      # Restore normal activation when overlapping compinit no longer saves time.
+      # Reuse only complete (NUL-terminated) output for the same PWD and PATH.
+      # https://github.com/hannoeru/dotfiles/pull/124
+      (lib.mkOrder 1000 ''
+        if [[ "$PWD:$PATH" == "$_mise_activate_inputs" ]] &&
+          IFS= read -r -d "" -u $_mise_activate_fd _mise_activate; then
+          exec {_mise_activate_fd}<&-
+          eval "$_mise_activate"
+        else
+          exec {_mise_activate_fd}<&-
+          eval "$(${mise} activate zsh)"
+        fi
+        unset _mise_activate _mise_activate_fd _mise_activate_inputs
       '')
 
       (lib.mkOrder 1010 "source ${direnvInit}")
 
       # Rex puts its CLI first on PATH; the startup above reorders PATH.
       # https://www.superlogical.com/rex/docs/automate/cli#nix
+      # Let mise refresh after this prepend. Commands in project variables
+      # can now resolve to different executables.
+      # https://github.com/jdx/mise/pull/11134
       (lib.mkOrder 1500 ''
         if [ -n "$REX_BIN_DIR" ]; then
           export PATH="$REX_BIN_DIR:$PATH"

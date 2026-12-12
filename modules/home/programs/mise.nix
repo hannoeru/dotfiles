@@ -3,7 +3,6 @@ _:
 {
   programs.mise = {
     enable = true;
-    enableZshIntegration = true;
     mutableSettings = true;
     globalConfig = {
       tools = {
