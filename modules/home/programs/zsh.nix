@@ -26,20 +26,58 @@ let
     '';
   zoxideInit = initScript "zoxide" "init zsh ${lib.escapeShellArgs config.programs.zoxide.options}";
   worktrunkInit = initScript "worktrunk" "config shell init zsh";
-  starshipInit = initScript "starship" "init zsh --print-full-init";
+  # Starship prints PROMPT2 once per shell from the managed config, and an
+  # empty right prompt when the config has no right_format, so the build
+  # computes both instead of a starship process per shell or prompt.
+  starship = lib.getExe config.programs.starship.package;
+  starshipConfig = config.home.file.${config.programs.starship.configPath}.source;
+  starshipFullInit = initScript "starship" "init zsh --print-full-init";
+  starshipInit = pkgs.runCommand "zsh-starship-managed-init.zsh" { } ''
+    export HOME="$TMPDIR" STARSHIP_SHELL=zsh STARSHIP_CONFIG=${starshipConfig}
+    cp ${starshipFullInit} init.zsh
+    chmod u+w init.zsh
+    grep -q '^PROMPT2="$(.* prompt --continuation)"$' init.zsh
+    grep -q '^RPROMPT=.* prompt --right ' init.zsh
+    if ! grep -q '^right_format *=' "$STARSHIP_CONFIG"; then
+      sed -i 's/^RPROMPT=.*/RPROMPT=/' init.zsh
+    fi
+    sed -i '/^PROMPT2=/d' init.zsh
+    ${lib.getExe pkgs.zsh} -fc 'print -r -- "PROMPT2=''${(q+)1}"' _ "$(${starship} prompt --continuation)" >> init.zsh
+    mv init.zsh "$out"
+  '';
   direnvInit = initScript "direnv" "hook zsh";
+  mise = lib.getExe config.programs.mise.package;
 in
 {
   programs.zoxide.enableZshIntegration = false;
   programs.worktrunk.enableZshIntegration = false;
   programs.starship.enableZshIntegration = false;
+  programs.mise.enableZshIntegration = false;
 
   programs.zsh = {
     enable = true;
     dotDir = "${config.home.homeDirectory}/.config/zsh";
 
+    # Apple's and Nix's zsh, and a zsh that inherits FPATH, find different
+    # completion files. Each keeps its own dump, because a shared dump is
+    # rebuilt at each switch. compinit still audits every directory.
+    # `mise activate` starts here so that it runs during compinit.
+    completionInit = ''
+      _mise_activate_inputs="$PWD:$PATH"
+      exec {_mise_activate_fd}< <(_out="$(${mise} activate zsh)" && print -rN -- "$_out")
+      autoload -U compinit && compinit -d "''${ZDOTDIR:-$HOME}/.zcompdump-$ZSH_VERSION''${_zcompdump_suffix-}"
+      unset _zcompdump_suffix
+    '';
+
+    # Homebrew's shellenv exports FPATH, so a child zsh starts with the
+    # parent's completion directories. Check before .zprofile runs.
+    envExtra = ''
+      if [[ ''${(t)FPATH} == *export* ]]; then
+        _zcompdump_suffix=-inherited
+      fi
+    ''
     # Ubuntu's /etc/zsh/zshrc checks this before it runs compinit.
-    envExtra = lib.mkIf pkgs.stdenv.hostPlatform.isLinux "skip_global_compinit=1";
+    + lib.optionalString pkgs.stdenv.hostPlatform.isLinux "skip_global_compinit=1\n";
 
     history = {
       path = "$HOME/.zsh_history";
@@ -113,11 +151,15 @@ in
         ''}
 
         source ${pkgs.zsh-defer}/share/zsh-defer/zsh-defer.plugin.zsh
-        zsh-defer source "$ZSH/plugins/kubectl/kubectl.plugin.zsh"
-        zsh-defer source ${abbr}/zsh-abbr.plugin.zsh
-        zsh-defer source ${abbr}/zsh-job-queue/zsh-job-queue.plugin.zsh
-        zsh-defer source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-        zsh-defer source ${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+        # -mp: these plugins change neither the prompt nor the environment, so a
+        # task does not rerun the precmd hooks (mise, direnv) and Starship.
+        # Autosuggestions wraps only the widgets that exist when it starts, and
+        # it normally starts from precmd, so it loads last and starts here.
+        zsh-defer -mp source "$ZSH/plugins/kubectl/kubectl.plugin.zsh"
+        zsh-defer -mp source ${abbr}/zsh-abbr.plugin.zsh
+        zsh-defer -mp source ${abbr}/zsh-job-queue/zsh-job-queue.plugin.zsh
+        zsh-defer -mp source ${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+        zsh-defer -mp -c "source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh && _zsh_autosuggest_start"
 
         # not covered by programs.zsh.history
         setopt INC_APPEND_HISTORY
@@ -145,17 +187,44 @@ in
       (lib.mkOrder 990 ''
         source ${worktrunkInit}
         if [[ "$TERM" != "dumb" && "$TERM" != "linux" ]]; then
-          source ${starshipInit}
+          # The managed init has the prompts of the managed config built in.
+          if [[ ''${STARSHIP_CONFIG:-$HOME/.config/starship.toml} -ef ${starshipConfig} ]]; then
+            source ${starshipInit}
+          else
+            source ${starshipFullInit}
+          fi
         fi
+      '')
+
+      # Use the activation script from before compinit only if it completed (it
+      # ends with a NUL) and PATH and the directory are still the same.
+      (lib.mkOrder 1000 ''
+        if [[ "$PWD:$PATH" == "$_mise_activate_inputs" ]] &&
+          IFS= read -r -d "" -u $_mise_activate_fd _mise_activate; then
+          exec {_mise_activate_fd}<&-
+          eval "$_mise_activate"
+        else
+          exec {_mise_activate_fd}<&-
+          eval "$(${mise} activate zsh)"
+        fi
+        unset _mise_activate _mise_activate_fd _mise_activate_inputs
       '')
 
       (lib.mkOrder 1010 "source ${direnvInit}")
 
       # Rex puts its CLI first on PATH; the startup above reorders PATH.
       # https://www.superlogical.com/rex/docs/automate/cli#nix
+      # mise skips hook-env at the first prompt only if PATH is the one that it
+      # saved at activation. When only Rex changed PATH, update that copy.
+      # Later hook-env runs keep Rex first.
       (lib.mkOrder 1500 ''
         if [ -n "$REX_BIN_DIR" ]; then
-          export PATH="$REX_BIN_DIR:$PATH"
+          if [[ -v __MISE_ZSH_ACTIVATE_PATH && "$PATH" == "$__MISE_ZSH_ACTIVATE_PATH" ]]; then
+            export PATH="$REX_BIN_DIR:$PATH"
+            export __MISE_ZSH_ACTIVATE_PATH="$PATH"
+          else
+            export PATH="$REX_BIN_DIR:$PATH"
+          fi
         fi
       '')
     ];
