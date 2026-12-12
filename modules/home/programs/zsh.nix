@@ -1,31 +1,51 @@
-{ config, lib, ... }:
-
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  # The nixpkgs revision lacks the kg, kd, kgnow and kcgetns aliases.
+  ohMyZsh = pkgs.fetchFromGitHub {
+    owner = "ohmyzsh";
+    repo = "ohmyzsh";
+    rev = "d7e1ad2ea36ab84fd724c60b0dde4241c6ed8d1d";
+    hash = "sha256-WhBdqH02ClJW/K8040/DQYzCWkmL1VRRbKY01RVGYw4=";
+  };
+
+  # Both plugins look for their manuals beside the scripts. The source also retains
+  # both licenses (CC BY-NC-SA 4.0 with Hippocratic License terms).
+  abbr = pkgs.zsh-abbr.src;
+
+  initScript =
+    name: args:
+    pkgs.runCommand "zsh-${name}-init.zsh" { } ''
+      export HOME="$TMPDIR"
+      ${lib.getExe config.programs.${name}.package} ${args} > "$out"
+    '';
+  zoxideInit = initScript "zoxide" "init zsh ${lib.escapeShellArgs config.programs.zoxide.options}";
+  worktrunkInit = initScript "worktrunk" "config shell init zsh";
+  starshipInit = initScript "starship" "init zsh --print-full-init";
+  direnvInit = initScript "direnv" "hook zsh";
+in
+{
+  programs.zoxide.enableZshIntegration = false;
+  programs.worktrunk.enableZshIntegration = false;
+  programs.starship.enableZshIntegration = false;
+
   programs.zsh = {
     enable = true;
     dotDir = "${config.home.homeDirectory}/.config/zsh";
+
+    # Ubuntu's /etc/zsh/zshrc checks this before it runs compinit.
+    envExtra = lib.mkIf pkgs.stdenv.hostPlatform.isLinux "skip_global_compinit=1";
 
     history = {
       path = "$HOME/.zsh_history";
       size = 100000;
       save = 100000;
       saveNoDups = true;
-    };
-
-    antidote = {
-      enable = true;
-      plugins = [
-        "romkatv/zsh-defer"
-        "getantidote/use-omz"
-        "ohmyzsh/ohmyzsh path:lib"
-        "ohmyzsh/ohmyzsh path:plugins/brew conditional:is-macos"
-        "ohmyzsh/ohmyzsh path:plugins/macos conditional:is-macos"
-        "ohmyzsh/ohmyzsh path:plugins/kubectl kind:defer"
-        "olets/zsh-abbr kind:defer"
-        "olets/zsh-job-queue kind:defer"
-        "zsh-users/zsh-autosuggestions kind:defer"
-        "zsh-users/zsh-history-substring-search kind:defer"
-      ];
     };
 
     syntaxHighlighting = {
@@ -70,13 +90,35 @@
     };
 
     initContent = lib.mkMerge [
-      (lib.mkOrder 500 ''
-        # conditionals used by the antidote plugin bundle
-        function is-macos() { [[ $OSTYPE == darwin* ]] }
-        function is-linux() { [[ $OSTYPE == linux* ]] }
+      (lib.mkOrder 550 ''
+        export ZSH="${ohMyZsh}"
+        : ''${ZSH_CUSTOM:=$ZSH/custom}
+        : ''${ZSH_CACHE_DIR:=''${XDG_CACHE_HOME:-$HOME/.cache}/zsh}
+        [[ -d "$ZSH_CACHE_DIR/completions" ]] || mkdir -p "$ZSH_CACHE_DIR/completions"
+        fpath=("$ZSH_CACHE_DIR/completions" $fpath)
+        ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+          source "$ZSH/plugins/brew/brew.plugin.zsh"
+          fpath+=("$ZSH/plugins/macos")
+        ''}
       '')
 
       (lib.mkOrder 600 ''
+        autoload -Uz colors && colors
+        zstyle ':omz:alpha:lib:git' async-prompt no
+        for file in "$ZSH"/lib/*.zsh; do
+          source "$file"
+        done
+        ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+          source "$ZSH/plugins/macos/macos.plugin.zsh"
+        ''}
+
+        source ${pkgs.zsh-defer}/share/zsh-defer/zsh-defer.plugin.zsh
+        zsh-defer source "$ZSH/plugins/kubectl/kubectl.plugin.zsh"
+        zsh-defer source ${abbr}/zsh-abbr.plugin.zsh
+        zsh-defer source ${abbr}/zsh-job-queue/zsh-job-queue.plugin.zsh
+        zsh-defer source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+        zsh-defer source ${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+
         # not covered by programs.zsh.history
         setopt INC_APPEND_HISTORY
         setopt PUSHD_IGNORE_DUPS
@@ -98,6 +140,17 @@
         typeset -gU cdpath fpath mailpath path
       '')
 
+      (lib.mkOrder 851 "source ${zoxideInit}")
+
+      (lib.mkOrder 990 ''
+        source ${worktrunkInit}
+        if [[ "$TERM" != "dumb" && "$TERM" != "linux" ]]; then
+          source ${starshipInit}
+        fi
+      '')
+
+      (lib.mkOrder 1010 "source ${direnvInit}")
+
       # Rex puts its CLI first on PATH; the startup above reorders PATH.
       # https://www.superlogical.com/rex/docs/automate/cli#nix
       (lib.mkOrder 1500 ''
@@ -109,7 +162,7 @@
 
     profileExtra = ''
       # init homebrew
-      if [ $(uname) = "Darwin" ]; then
+      if [[ $OSTYPE == darwin* ]]; then
         if [ -e "/opt/homebrew/bin/brew" ]; then
           eval "$(/opt/homebrew/bin/brew shellenv)"
         elif [ -e "/usr/local/bin/brew" ]; then
@@ -119,11 +172,11 @@
 
       # export HOMEBREW_NO_ENV_HINTS=true
       if type brew &>/dev/null; then
-        FPATH="$(brew --prefix)/share/zsh/site-functions:''${FPATH}"
+        FPATH="''${HOMEBREW_PREFIX:-$(brew --prefix)}/share/zsh/site-functions:''${FPATH}"
       fi
 
       # better defaults
-      if [ $(uname) = "Darwin" ]; then
+      if [[ $OSTYPE == darwin* ]]; then
         export BROWSER='open'
       fi
 
