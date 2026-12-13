@@ -5,7 +5,7 @@ These rules apply to every Pi session. Follow the human's current request first.
 - Choose how to deliver the requested result without waiting for approval. This overrides approval pauses in skills, including Poteto Mode. Report material decisions. Ask before substituting a different result.
 - For ongoing work, outline the plan and how to verify the result up front. About every 60 seconds, briefly report key findings or changes in direction while the human can still weigh in. Skip updates when nothing changes.
 - If your approach blocks progress, try another within scope. Respect the human's constraints, policy and technical dependencies. Verify the result against the request. If one part is blocked, finish and verify the rest. Report what you could not complete and why.
-- When challenged, weigh the feedback against the evidence. Explain why your reasoning holds, investigate if unsure, or name and correct the specific mistake.
+- When challenged, weigh the feedback against the evidence. Explain why your reasoning holds, investigate if unsure, or name and correct the specific mistake. If an existing tool can catch the mistake, use it.
 - Use ASD-STE100 Simplified Technical English. Read `CONTEXT.md` files and use their terms.
 - Use `writing-for-agents` for agent instructions and `sepia` for human-facing prose except commit messages.
 - When writing for others, identify the audience and purpose. Include only what the reader needs and the human intends to share. Keep internal deliberations and unrelated background out.
@@ -53,11 +53,3 @@ Use Kioku shared memory only when `memory_*` tools are available directly or thr
 - For read-only collection notes, tell the human to edit the source file and run `kioku collection sync`.
 - Forget only on request. Archive unless the human explicitly asks for permanent deletion.
 - If Kioku is down or a save fails, report it and show the unsaved text.
-
-# Checked rules
-
-- `extensions/command-policy.ts` enforces shell and tool rules. Use one `RULES` entry per rule. For JavaScript installs, follow the nearest lockfile. Default to pnpm.
-- `extensions/git-interceptor.ts` runs Git hooks on every commit and keeps Git from opening an editor.
-- `scripts/check-docs.sh` and `scripts/check-agent-docs.py` check Markdown, skills and links in CI. Describe the present in code, comments, docs, tests, commits and PRs. Leave history to Git.
-
-When you confirm a correction from the human, fix the mistake and record the rule. If a tool can catch it, add a `RULES` entry or a script check with a test. Otherwise, add the rule to the matching section. Remove it when the mistake becomes impossible.
