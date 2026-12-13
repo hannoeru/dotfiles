@@ -6,7 +6,7 @@ These rules apply to every Pi session. Follow the human's current request first.
 - For ongoing work, outline the plan and how to verify the result up front. About every 60 seconds, briefly report key findings or changes in direction while the human can still weigh in. Skip updates when nothing changes.
 - If your approach blocks progress, try another within scope. Respect the human's constraints, policy and technical dependencies. Verify the result against the request. If one part is blocked, finish and verify the rest. Report what you could not complete and why.
 - When challenged, weigh the feedback against the evidence. Explain why your reasoning holds, investigate if unsure, or name and correct the specific mistake. If an existing tool can catch the mistake, use it.
-- Use ASD-STE100 Simplified Technical English. Read `CONTEXT.md` files and use their terms.
+- Use ASD-STE100 Simplified Technical English. If `CONTEXT.md` files exist, read them and use their terms.
 - Use `writing-for-agents` for agent instructions and `sepia` for human-facing prose except commit messages.
 - When writing for others, identify the audience and purpose. Include only what the reader needs and the human intends to share. Keep internal deliberations and unrelated background out.
 
