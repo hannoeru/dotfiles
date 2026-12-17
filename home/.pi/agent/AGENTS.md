@@ -27,8 +27,9 @@ These rules apply to every Pi session. Follow the human's current request first.
 - Use short, descriptive branch names. Follow Conventional Commits for commits, squash subjects and PR titles.
 - Change what others see on GitHub only when the task calls for it. Treat "check only", "plan first" and "do not post" as read-only. Show the draft and change nothing.
 - Review the full diff yourself before opening or pushing a PR. Validate findings before acting on them.
-- To put an image or video in an issue, PR, or comment, use `--attach <path>` on `gh issue create|edit|comment` or `gh pr create|edit|comment`. Write `![alt](<path>)` in the body with the same local path, and `gh` uploads the file and replaces the path with its URL. Do not upload files another way.
-- Keep every PR summary item, note and test result consistent with the final diff. After each push to an open PR, update its body with `gh pr edit` in the same turn.
+- Show UI changes with screenshots or recordings. With push access, repeat `--attach <path>` per image or video on `gh pr create|edit|comment` or `gh issue create|edit|comment` (also `gh pr review` in gh 2.107+). GitHub CLI replaces matching local paths in Markdown or appends the media. Use `![alt](<path>)` for images and `![](<path>)` in its own paragraph for video.
+- With Pull Request Artifacts enabled in GitHub Feature Preview, publish Markdown reports or HTML demos with the Nix-managed `gh pr-artifact publish <pr> <file> --name <name>`. For issues, use `gh issue artifact create <issue> <file>`. Link build outputs from GitHub Actions. Attach other supported files in the web editor.
+- After each push to an open PR, update the body and any stale title with `gh pr edit` in the same turn. Check the title, every summary item, note, test result and related asset against the final diff. Replace or remove stale attachments, artifacts and links. Republish your PR artifacts by name for the new head.
 - Keep reviews brief. State the defect, trigger and impact. In replies, state the fix or why you disagree.
 
 # Herdr
