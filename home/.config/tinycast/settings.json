@@ -59,7 +59,7 @@
         "alias": "mail",
         "showInLauncher": true
       },
-      "com.mitchellh.ghostty": {
+      "com.superlogical.rex": {
         "shortcut": "cmd+return",
         "alias": "term",
         "showInLauncher": true
