@@ -2,3 +2,4 @@ node_modules
 result
 .verify/
 .pi-subagents/
+/home/.config/karabiner/automatic_backups/
