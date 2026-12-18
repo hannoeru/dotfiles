@@ -143,10 +143,9 @@ in
     ".config/zsh-abbr/user-abbreviations".source = ../../home/.config/zsh-abbr/user-abbreviations;
   }
   // lib.optionalAttrs darwin {
-    ".config/karabiner" = {
-      source = ../../home/.config/karabiner;
-      recursive = true;
-    };
+    # Karabiner replaces karabiner.json on save, so link its parent directory.
+    ".config/karabiner".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/home/.config/karabiner";
 
     # Tinycast rewrites this file when settings change in the app, so link it
     # to the checkout (~/dotfiles) instead of a read-only store path.
