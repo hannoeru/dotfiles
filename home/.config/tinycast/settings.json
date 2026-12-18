@@ -6,7 +6,7 @@
     "popToRootSeconds": 0,
     "escapeKeyBehavior": "navigateBackOrClose",
     "autoSwitchInputSource": null,
-    "supportReminders": true,
+    "supportReminders": false,
     "language": "en"
   },
   "appearance": {
@@ -141,6 +141,7 @@
   "snippets": {
     "showInLauncher": true,
     "folder": null,
+    "defaultAction": "paste",
     "commands": {}
   },
   "navigation": {
@@ -236,7 +237,7 @@
     "meetingBrowser": null,
     "menuBar": "meetingTitle",
     "menuBarUpcomingEvents": "today",
-    "menuBarLinkedEventsOnly": true,
+    "menuBarLinkedEventsOnly": false,
     "menuBarHidesWhenEmpty": false,
     "hideCurrentEventAfterMinutes": "never",
     "commands": {}
