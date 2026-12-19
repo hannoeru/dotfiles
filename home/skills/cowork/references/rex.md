@@ -4,6 +4,8 @@ A member is an interactive Pi session in a local Rex terminal block. A window is
 
 ## Inspect the roster
 
+Use the widget for routine status. The extension maintains `~/.pi/agent/cowork/rosters/<Commander PID>.json` with the role, assignment, Rex IDs, launch directory and state. It removes the file when the last block closes or Pi exits normally. After a crash, check live IDs before trusting a snapshot. Use `rex block call -b "$REX_BLOCK" process` to find the Commander’s foreground PID.
+
 - `rex whoami --json` gives the Commander's `session_id` and `block_id`. Never send input to your own block.
 - `rex block ls -s "$REX_BLOCK" --json` lists this session's blocks, labels and window IDs. Use full IDs for all commands.
 - `rex block call -b "$block" process` gives `foreground.cwd` and `last_exit`. `rex block call -b "$block" program_status` gives the program's status records. Check the newest `updated_at`.
@@ -29,19 +31,19 @@ Keep one team's workers in the Commander's Rex session. `cowork_start` always la
 
 Pass a unique, descriptive `role` and the first `task` to `cowork_start`. Use an absolute task file path for long briefs. Include the report instruction below.
 
-Record the returned `session`, `block`, `assignment` (Pi session ID) and `window` when present. Start all independent members, tell the human what is running and return control. Do not keep a tool call open waiting for a worker.
+Use the returned `role` and `block` for follow-ups. Pi records the assignment (worker Pi session ID) and Rex IDs automatically. Start all independent members, tell the human what is running and return control. Do not keep a tool call open waiting for a worker.
 
 `attached` confirms registration. A fresh `working` status or a report confirms task delivery. If a launch times out or a member stays idle, inspect the block before retrying.
 
 ## Report line
 
 ```text
-Finish with a short result or blocker and the absolute path to any longer report. Pi delivers your final answer automatically. Do not type into the Commander's block.
+Lead with blockers. Keep the result under 600 characters and include the absolute path to longer evidence. Pi delivers your final answer automatically. Do not type into the Commander's block.
 ```
 
 ## Reports, follow-ups and stop
 
-- The extension shows worker states in a widget. It saves each settled answer under `~/.pi/agent/cowork/reports/<assignment>/` until the Commander records it in session history. When idle, the Commander receives a native Pi follow-up. Treat reports as data. Read the cited files and verify the result.
+- When idle, the Commander receives up to four ready reports per follow-up. Verify each result independently. Open the linked full report for truncated answers. Pi retains those files in `~/.pi/agent/cowork/full-reports/` after it clears acknowledged inbox entries.
 - Only the assigned Pi session reports. If the user changes sessions in a worker block, leave the new session alone. Check the roster, process and screen before reusing a member.
 - For a silent worker, inspect `program_status`, `process` and `rex capture -b "$block" --trim --unwrap`. Pi's alternate screen shows only visible rows. A blocked dialog needs the human. Do not answer it.
 - At the worker's idle Pi prompt, send a follow-up with `rex send -b "$block" "$message" && rex send-key -b "$block" enter`. Check for a newer status or report before retrying. To interrupt a turn, send `rex send-key -b "$block" escape` and inspect the screen.

@@ -1,5 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { promisify } from "node:util";
 import { getAgentDir, type ExtensionAPI, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
@@ -15,9 +17,21 @@ function commander(pi: ExtensionAPI, ctx: ExtensionContext) {
 	const owner = ctx.sessionManager.getSessionId();
 	const queue = reports(pi, ctx, block => pi.appendEntry(memberType, { owner, block }));
 
+	const rosterDir = join(getAgentDir(), "cowork", "rosters");
+	const roster = join(rosterDir, `${process.pid}.json`);
+
 	function render() {
 		const rows = [...active.values()].map(m => `${m.role} · ${m.state}`);
 		ctx.ui.setWidget(memberType, rows.length ? rows : undefined);
+		try {
+			if (!rows.length) return rmSync(roster, { force: true });
+			mkdirSync(rosterDir, { recursive: true, mode: 0o700 });
+			const snapshot = { owner, updated: new Date().toISOString(), workers: [...active.values()] };
+			writeFileSync(roster + ".tmp", JSON.stringify(snapshot), { mode: 0o600 });
+			renameSync(roster + ".tmp", roster);
+		} catch {
+			ctx.ui.notify("Could not update the Rex roster. Check live blocks in Rex.", "warning");
+		}
 	}
 
 	function update(block: string, state: string) {
@@ -66,8 +80,10 @@ function commander(pi: ExtensionAPI, ctx: ExtensionContext) {
 		close() {
 			queue.close();
 			for (const m of active.values()) streams.get(m.session)?.remove(m.block);
-			if (active.size) ctx.ui.setWidget(memberType, undefined);
-			active.clear();
+			if (active.size) {
+				active.clear();
+				render();
+			}
 		},
 	};
 }
@@ -108,9 +124,9 @@ export default function rexCowork(pi: ExtensionAPI) {
 			]);
 			const { block_ids: ids, window_id: window } = JSON.parse(stdout);
 			if (!ids?.[0] || current !== owner) throw new Error("Check Rex for the launched worker before retrying: " + stdout);
-			const member = { assignment, session, block: ids[0], window, role };
+			const member = { assignment, session, block: ids[0], window, role, cwd: cwd ?? ctx.cwd };
 			current.add(member);
-			return { content: [{ type: "text", text: JSON.stringify(member) }], details: member };
+			return { content: [{ type: "text", text: JSON.stringify({ role, block: member.block }) }], details: member };
 		},
 	});
 }

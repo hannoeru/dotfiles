@@ -53,7 +53,11 @@ TEAM.md never goes into Git. The Commander alone maintains it. Read it at the st
 1. **Agent registry** (stable roles): role name, host, how to start it, responsibility, working directory, and acceptance criteria. Update it when a role is added, renamed, or removed.
 2. **Current roster** (snapshot of live members): for each member, its name, host, member ID (the ID that the host file names), cwd, worktree branch (if any), agent kind, current task, status, display name, and the time of the last check.
 
-Roster rules:
+### Automatic Rex roster
+
+For Rex, keep stable role definitions in TEAM.md. The extension records launches and worker status in the [Rex roster](references/rex.md). Skip manual member rows and branch updates for these workers. Check the live block before reuse or cleanup.
+
+### Manual roster for other hosts
 
 - At the start or resume of a session, list the host's agents and inspect each agent of this repository. Add related agents that you find. Do not count agents of other projects or plain shells as members.
 - Record what the host returns. Mark unclear fields "not verified". Do not invent names, models, or start arguments. A role name is not a member ID until the host gave one.
@@ -109,7 +113,7 @@ wt -C <main-checkout> switch --create <branch> --base <ref> --no-cd --format=jso
 - Read the worktree's absolute path from `.path` in the JSON. Status lines go to standard error.
 - If the branch already exists and the task names it, run the command again without `--create`. Otherwise choose another branch name.
 - Do not pass `--yes`. When `wt` asks to approve project hooks, give the question to the human.
-- Record the branch in the roster. The path is the member's cwd.
+- For manual rosters, record the branch. The path is the member's cwd.
 
 To remove a worktree, first close the member and its workspace, tab, or pane as the host file says, so that no process runs in the folder. Then run:
 
@@ -129,5 +133,5 @@ After you accept a member's result, clean up only what you started, as the host 
 
 - Split work only into parts that are truly independent. Give tightly dependent sequential steps and small bug fixes to one member.
 - Parallel members do not edit the same file.
-- Only the Commander writes the roster. Members report their own cwd, task, and status changes.
+- Only the Commander writes a manual roster. Members report their own cwd, task, and status changes.
 - Each repository's AGENTS.md files hold its engineering rules. Point to them in the task. Do not copy them into TEAM.md.
