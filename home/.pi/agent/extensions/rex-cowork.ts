@@ -64,10 +64,13 @@ function commander(pi: ExtensionAPI, ctx: ExtensionContext) {
 	const restored = new Map<string, Member>();
 	for (const entry of ctx.sessionManager.getEntries()) {
 		if (entry.type !== "custom" || entry.customType !== memberType) continue;
-		const member = entry.data as Member & { owner: string };
-		if (member?.owner !== owner) continue;
-		if (!member.assignment) restored.delete(member.block);
-		else if (assignmentId.test(member.assignment)) restored.set(member.block, member);
+		const member = entry.data as Partial<Member> & { owner?: string };
+		if (member?.owner !== owner || typeof member.block !== "string") continue;
+		const { block, assignment, session, role, cwd, window } = member;
+		if (!assignment) restored.delete(block);
+		else if (typeof assignment === "string" && assignmentId.test(assignment) && typeof session === "string" && typeof role === "string") {
+			restored.set(block, { block, assignment, session, role, window, cwd: typeof cwd === "string" ? cwd : null });
+		}
 	}
 	for (const member of restored.values()) track(member);
 
@@ -76,6 +79,7 @@ function commander(pi: ExtensionAPI, ctx: ExtensionContext) {
 			pi.appendEntry(memberType, { ...member, owner });
 			track(member);
 		},
+		status: () => [...active.values()].map(({ role, block, state, cwd }) => ({ role, block, state, cwd })),
 		settled: queue.settled,
 		close() {
 			queue.close();
@@ -99,9 +103,28 @@ export default function rexCowork(pi: ExtensionAPI) {
 	pi.on("session_compact", () => owner?.settled());
 	pi.on("session_compact_failed", () => owner?.settled());
 	pi.registerTool({
+		name: "cowork_status",
+		label: "Rex worker status",
+		description: "Return this Commander's latest worker roles, blocks, states and launch directories.",
+		exposure: "deferred",
+		parameters: Type.Object({}),
+		outputSchema: Type.Array(Type.Object({
+			role: Type.String(),
+			block: Type.String(),
+			state: Type.String(),
+			cwd: Type.Union([Type.String(), Type.Null()]),
+		})),
+		async execute() {
+			const workers = owner?.status() ?? [];
+			return { content: [{ type: "text", text: JSON.stringify(workers) }], structuredContent: workers, details: workers };
+		},
+	});
+	pi.registerTool({
 		name: "cowork_start",
 		label: "Start Pi worker",
-		description: "Launch an interactive Pi worker in Rex. Return the IDs immediately. Results arrive as follow-ups. Follow the cowork skill.",
+		description: "Launch an interactive Pi worker in Rex. Return its role and block immediately. Results arrive as follow-ups. Follow the cowork skill.",
+		exposure: "deferred",
+		outputSchema: Type.Object({ role: Type.String(), block: Type.String() }),
 		parameters: Type.Object({
 			role: Type.String({ minLength: 1 }),
 			task: Type.String({ minLength: 1 }),
@@ -126,7 +149,8 @@ export default function rexCowork(pi: ExtensionAPI) {
 			if (!ids?.[0] || current !== owner) throw new Error("Check Rex for the launched worker before retrying: " + stdout);
 			const member = { assignment, session, block: ids[0], window, role, cwd: cwd ?? ctx.cwd };
 			current.add(member);
-			return { content: [{ type: "text", text: JSON.stringify({ role, block: member.block }) }], details: member };
+			const result = { role, block: member.block };
+			return { content: [{ type: "text", text: JSON.stringify(result) }], structuredContent: result, details: member };
 		},
 	});
 }
