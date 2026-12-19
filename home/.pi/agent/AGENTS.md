@@ -12,6 +12,7 @@ These rules apply to every Pi session. Follow the human's current request first.
 
 # Engineering
 
+- Prefer `codemode` for tool calls. Combine lookups, transformations and checks in one script. Use `Promise.allSettled` for independent calls, await dependencies in order and check each result, including shell exit codes. Return only relevant evidence and failures. Keep approvals and interactive prompts with the human.
 - Build the simplest solution that meets the requirements. Start with a working end-to-end path and keep it working as you add capabilities. Build only what you intend to keep.
 - Remove obsolete paths outright, without compatibility layers, fallbacks or migrations.
 - Separate concerns into modules. Extract a helper only for reuse, a complex boundary or a name that clarifies the caller.

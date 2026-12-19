@@ -50,8 +50,13 @@ function session(id = "commander", history: unknown[] = []) {
 	const ctx = { ui, isIdle: () => true, sessionManager: { getEntries: () => history, getSessionId: () => id } };
 	const sendMessage = vi.fn((_message: object) => { ctx.isIdle = () => false; });
 	let start: () => Promise<unknown>;
+	let status: () => Promise<unknown>;
 	const pi = {
-		registerTool: (tool: { execute: (...args: unknown[]) => Promise<unknown> }) => {
+		registerTool: (tool: { name: string; execute: (...args: unknown[]) => Promise<unknown> }) => {
+			if (tool.name === "cowork_status") {
+				status = () => tool.execute();
+				return;
+			}
 			start = () => tool.execute("id", { role: "builder", task: "test", cwd: dir }, undefined, undefined, ctx);
 		},
 		on: (name: string, fn: (event: unknown, ctx: unknown) => void) => handlers.set(name, fn),
@@ -73,37 +78,121 @@ function session(id = "commander", history: unknown[] = []) {
 	emit("session_start");
 	const close = () => emit("session_shutdown");
 	stops.push(close);
-	return { start: () => start(), emit, finish, close, sendMessage, history, ui, ctx, acknowledge };
+	return { status: () => status(), start: () => start(), emit, finish, close, sendMessage, history, ui, ctx, acknowledge };
 }
 
-test("one follow-up covers ready workers, survives restart and retains the complete long report", async () => {
+function membership(index: number) {
+	const data = {
+		owner: "commander", session: "session:test", role: "reader" + index,
+		block: "block:" + (1234 + index), assignment: assignment.slice(0, -1) + index,
+	};
+	return { type: "custom", customType: "rex-cowork-member", data };
+}
+
+test("ready workers each get a slot before a second answer from the same worker", async () => {
+	const workers = [1, 2, 3].map(membership);
+	const owner = session("commander", workers);
+	for (const { data } of workers) {
+		const path = join(dir, "cowork", "reports", data.assignment);
+		for (let i = 0; i < 4; i++) writeFileSync(join(path, data.role + i + ".txt"), "result");
+	}
+	await vi.waitFor(() => expect(owner.sendMessage).toHaveBeenCalledOnce());
+	expect(owner.sendMessage.mock.lastCall![0]).toMatchObject({
+		details: ["reader10.txt", "reader20.txt", "reader30.txt", "reader11.txt"],
+	});
+});
+
+test("a fifth ready worker goes first after acknowledgement", async () => {
+	const workers = [1, 2, 3, 4, 5].map(membership);
+	const owner = session("commander", workers);
+	for (const { data } of workers) {
+		const path = join(dir, "cowork", "reports", data.assignment);
+		for (let i = 0; i < 2; i++) writeFileSync(join(path, data.role + i + ".txt"), data.role);
+	}
+	await vi.waitFor(() => expect(owner.sendMessage).toHaveBeenCalledOnce());
+	owner.acknowledge();
+	await vi.waitFor(() => expect(owner.sendMessage).toHaveBeenCalledTimes(2));
+	expect(owner.sendMessage.mock.lastCall![0]).toMatchObject({
+		details: ["reader50.txt", "reader11.txt", "reader21.txt", "reader31.txt"],
+	});
+});
+
+test("codemode can use the launched block directly to select the worker from a status snapshot", async () => {
+	const owner = session();
+	const launched = await owner.start() as { structuredContent: { role: string; block: string } };
+	expect(launched.structuredContent).toEqual({ role: "builder", block });
+	const status = await owner.status() as { structuredContent: { block: string }[] };
+	expect(status.structuredContent.find(worker => worker.block === launched.structuredContent.block))
+		.toEqual({ role: "builder", block, state: "attached", cwd: dir });
+});
+
+test("a restored worker without launch metadata has an explicitly unknown directory", async () => {
+	const owner = session("commander", [membership(0)]);
+	expect(await owner.status()).toMatchObject({ details: [{ role: "reader0", state: "attached", block, cwd: null }] });
+	const path = join(dir, "cowork", "rosters", process.pid + ".json");
+	expect(JSON.parse(readFileSync(path, "utf8")).workers[0].cwd).toBeNull();
+});
+
+test("restart acknowledges single and batched history entries without replaying either", async () => {
 	const owner = session();
 	await owner.start();
 	owner.close();
-	const history = owner.history;
-	const long = "Finding " + "details ".repeat(500) + "Blocked on approval";
-	session(assignment).finish(long);
-	const second = "12345678-1234-4321-8123-123456789abc";
-	history.push({ type: "custom", customType: "rex-cowork-member", data: {
-		owner: "commander", session: "session:test", role: "reviewer", block: "block:5678", assignment: second,
-	} });
-	const resumed = session("commander", history);
-	const other = join(dir, "cowork", "reports", second);
-	writeFileSync(join(other, "review.txt"), "review passed");
-	await vi.waitFor(() => expect(resumed.sendMessage).toHaveBeenCalledOnce());
-	const report = resumed.sendMessage.mock.lastCall![0] as { content: string; details: string[] };
-	expect(report.details).toHaveLength(2);
-	expect(report.content).toContain("Finding");
-	expect(report.content).toContain("Blocked on approval");
-	expect(report.content).toContain("review passed");
-	expect(report.content).not.toContain(long);
-	const full = report.content.match(/Full report: (.+)/)![1];
-	history.push({ type: "custom_message", ...report });
-	resumed.close();
-	const next = session("commander", history);
-	await vi.waitFor(() => expect([...inbox(), ...readdirSync(other)]).toHaveLength(0));
-	expect(next.sendMessage).not.toHaveBeenCalled();
-	expect(readFileSync(full, "utf8")).toBe(long);
+	const path = join(dir, "cowork", "reports", assignment);
+	for (const name of ["single.txt", "a.txt", "b.txt"]) writeFileSync(join(path, name), "already sent");
+	const saved = ["single.txt", ["a.txt", "b.txt"]].map(details => ({
+		type: "custom_message", customType: "rex-cowork-report", details,
+	}));
+	const resumed = session("commander", [...owner.history, ...saved]);
+	await vi.waitFor(() => expect(inbox()).toHaveLength(0));
+	expect(resumed.sendMessage).not.toHaveBeenCalled();
+});
+
+test("free text preserves a blocker in the middle and an emoji across the former cut", async () => {
+	const owner = session();
+	await owner.start();
+	const report = "X".repeat(399) + "😀 BLOCKED on approval " + "Z".repeat(300);
+	session(assignment).finish(report);
+	await vi.waitFor(() => expect(owner.sendMessage).toHaveBeenCalledOnce());
+	expect(owner.sendMessage.mock.lastCall![0]).toMatchObject({ content: expect.stringContaining(report) });
+});
+
+const header = "Outcome: Tests failed\nBlockers: Approval required\nEvidence: /tmp/result.log";
+
+test("a link that would make the message larger is omitted", async () => {
+	const owner = session();
+	await owner.start();
+	const report = header + "\n\nDetails: Short.";
+	session(assignment).finish(report);
+	await vi.waitFor(() => expect(owner.sendMessage).toHaveBeenCalledOnce());
+	expect(owner.sendMessage.mock.lastCall![0]).toMatchObject({ content: expect.stringContaining(report) });
+	expect(existsSync(join(dir, "cowork", "full-reports"))).toBe(false);
+});
+
+test("the full report remains readable after acknowledgement and expires only after retention", async () => {
+	const owner = session();
+	await owner.start();
+	const report = header + "\n\nDetails: " + "Supplementary text ".repeat(100);
+	session(assignment).finish(report);
+	await vi.waitFor(() => expect(owner.sendMessage).toHaveBeenCalledOnce());
+	const { content } = owner.sendMessage.mock.lastCall![0] as { content: string };
+	expect(content).toContain(header);
+	expect(content.length).toBeLessThan(report.length);
+	const full = content.match(/Full report: (.+)/)![1];
+	owner.close();
+	vi.useFakeTimers({ toFake: ["Date"] });
+	vi.setSystemTime(Date.now() + 31 * 86400000);
+	const retry = session("commander", owner.history);
+	expect(readFileSync(full, "utf8")).toBe(report);
+	await vi.waitFor(() => expect(retry.sendMessage).toHaveBeenCalledOnce());
+	vi.useRealTimers();
+	retry.acknowledge();
+	await vi.waitFor(() => expect(inbox()).toHaveLength(0));
+	expect(readFileSync(full, "utf8")).toBe(report);
+	retry.close();
+	vi.useFakeTimers({ toFake: ["Date"] });
+	vi.setSystemTime(Date.now() + 31 * 86400000);
+	session("commander", owner.history);
+	expect(existsSync(full)).toBe(false);
 });
 
 test("overflow stays pending until the first batch is acknowledged", async () => {
@@ -170,6 +259,10 @@ test("a failed start gets one timed retry and keeps the report for the next sett
 	await vi.advanceTimersByTimeAsync(20000);
 	expect(owner.sendMessage).toHaveBeenCalledTimes(2);
 	expect(inbox()).toHaveLength(1);
+	const event = { type: "block_closed", payload: { block_id: block } };
+	spawn.mock.results[0].value.stdout.write(JSON.stringify({ payload: { event } }) + "\n");
+	await vi.advanceTimersByTimeAsync(1);
+	expect(owner.sendMessage).toHaveBeenCalledTimes(2);
 	owner.finish("ready");
 	await vi.advanceTimersByTimeAsync(1);
 	expect(owner.sendMessage).toHaveBeenCalledTimes(3);

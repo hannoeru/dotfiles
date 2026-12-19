@@ -7,7 +7,7 @@ allowed-tools:
   - Bash(hc *)
   - Bash(wt *)
   - Bash(rex *)
-  - cowork_start
+  - codemode
 ---
 
 # Cowork: an agent team
@@ -98,7 +98,7 @@ Goal: <one-sentence outcome>
 Scope: <directories and files you may change>
 Constraints: follow the AGENTS.md files that apply; <task constraints>; start no agents
 Done when: <checkable criteria and the tests that prove them>
-<Report line from the host file>
+<Report instructions from the host file>
 Long results: write them to a file and report its absolute path. Do not commit the report.
 ```
 
