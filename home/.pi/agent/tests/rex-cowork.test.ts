@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
@@ -75,6 +75,62 @@ function session(id = "commander", history: unknown[] = []) {
 	stops.push(close);
 	return { start: () => start(), emit, finish, close, sendMessage, history, ui, ctx, acknowledge };
 }
+
+test("one follow-up covers ready workers, survives restart and retains the complete long report", async () => {
+	const owner = session();
+	await owner.start();
+	owner.close();
+	const history = owner.history;
+	const long = "Finding " + "details ".repeat(500) + "Blocked on approval";
+	session(assignment).finish(long);
+	const second = "12345678-1234-4321-8123-123456789abc";
+	history.push({ type: "custom", customType: "rex-cowork-member", data: {
+		owner: "commander", session: "session:test", role: "reviewer", block: "block:5678", assignment: second,
+	} });
+	const resumed = session("commander", history);
+	const other = join(dir, "cowork", "reports", second);
+	writeFileSync(join(other, "review.txt"), "review passed");
+	await vi.waitFor(() => expect(resumed.sendMessage).toHaveBeenCalledOnce());
+	const report = resumed.sendMessage.mock.lastCall![0] as { content: string; details: string[] };
+	expect(report.details).toHaveLength(2);
+	expect(report.content).toContain("Finding");
+	expect(report.content).toContain("Blocked on approval");
+	expect(report.content).toContain("review passed");
+	expect(report.content).not.toContain(long);
+	const full = report.content.match(/Full report: (.+)/)![1];
+	history.push({ type: "custom_message", ...report });
+	resumed.close();
+	const next = session("commander", history);
+	await vi.waitFor(() => expect([...inbox(), ...readdirSync(other)]).toHaveLength(0));
+	expect(next.sendMessage).not.toHaveBeenCalled();
+	expect(readFileSync(full, "utf8")).toBe(long);
+});
+
+test("overflow stays pending until the first batch is acknowledged", async () => {
+	const owner = session();
+	await owner.start();
+	const path = join(dir, "cowork", "reports", assignment);
+	for (let i = 0; i < 5; i++) writeFileSync(join(path, i + ".txt"), "result " + i);
+	await vi.waitFor(() => expect(owner.sendMessage).toHaveBeenCalledOnce());
+	expect(owner.sendMessage.mock.lastCall![0]).toMatchObject({ details: ["0.txt", "1.txt", "2.txt", "3.txt"] });
+	expect(inbox()).toHaveLength(5);
+	owner.acknowledge();
+	await vi.waitFor(() => expect(inbox()).toEqual(["4.txt"]));
+	expect(owner.sendMessage.mock.lastCall![0]).toMatchObject({ details: ["4.txt"] });
+	owner.acknowledge();
+	await vi.waitFor(() => expect(inbox()).toHaveLength(0));
+});
+
+test("the roster records launch and status without the task text and disappears on shutdown", async () => {
+	const owner = session();
+	await owner.start();
+	const path = join(dir, "cowork", "rosters", process.pid + ".json");
+	const roster = () => JSON.parse(readFileSync(path, "utf8"));
+	expect(roster().workers[0]).toEqual({ block, assignment, role: "builder", session: "session:test", window: "window:test", cwd: dir, state: "attached" });
+	await vi.waitFor(() => expect(roster().workers[0].state).toBe("working"));
+	owner.close();
+	expect(existsSync(path)).toBe(false);
+});
 
 test("a worker stops sharing answers after changing Pi sessions in the same block", () => {
 	const member = session(assignment);
