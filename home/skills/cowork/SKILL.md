@@ -6,6 +6,8 @@ allowed-tools:
   - Bash(paseo *)
   - Bash(hc *)
   - Bash(wt *)
+  - Bash(rex *)
+  - cowork_start
 ---
 
 # Cowork: an agent team
@@ -69,7 +71,7 @@ When the human asks for a team, that request covers the members, the worktrees, 
 
 - Start each member with a unique name, the working directory, the exact scope, and the acceptance criteria. Start interactive or host-managed agents only, never a one-shot print mode such as `pi -p`. Use Pi, unless the human asks for another agent.
 - Give a member its own worktree when members change files in the same repository at the same time. Create it with worktrunk, as [Worktrees](#worktrees) says, and start the member in its path as the host file says.
-- Start and send work to every member before you wait on any of them. Confirm that each member received its task, as the host file says.
+- Start and send work to every member before you wait on any of them. Use the host file to confirm delivery. On Rex, return after launch and check delivery from background status and reports.
 - A timeout or a stall does not prove that the task was not delivered. Inspect the member before you send it again.
 
 ### 2. Track and collect
