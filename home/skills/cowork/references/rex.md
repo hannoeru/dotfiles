@@ -8,12 +8,26 @@ A member is an interactive Pi session in a local Rex terminal block. A window is
 - `rex block ls -s "$REX_BLOCK" --json` lists this session's blocks, labels and window IDs. Use full IDs for all commands.
 - `rex block call -b "$block" process` gives `foreground.cwd` and `last_exit`. `rex block call -b "$block" program_status` gives the program's status records. Check the newest `updated_at`.
 
+## Choose a layout
+
+Run `rex session inspect "$REX_BLOCK" --json`. Find the window containing the Commander. Keep the user's focus and existing panes intact. A Rex session groups tabs. Each tab contains one or more terminal blocks. A Pi session holds one agent's conversation.
+
+| Task | Placement | How |
+| --- | --- | --- |
+| Quick command or file check | Current block | Use the Commander's tools. |
+| Follow-up on the same assignment | Existing worker block | Verify the worker is idle and still in the assigned Pi session. Send the follow-up below. |
+| Research or independent review you want visible alongside the Commander | New block on the right | Call `cowork_start` without `cwd` or `below`. Give an independent reviewer a fresh Pi session. |
+| Second reader on a tall screen | Stack under the first reader | Set `below` to that reader's block ID. Omit `cwd`. |
+| Crowded screen, wide diff or additional readers | New tab in the same Rex session | Pass the checkout's absolute path as `cwd`. The widget keeps each worker visible by role. |
+| Concurrent edits | One tab per writer | Create each worktree with `wt` as described in [cowork](../SKILL.md). Pass its absolute path as `cwd`. |
+| Long build or log stream | Separate shell block | Use the shell command below. Split beside the relevant worker only when comparing output live. |
+| Independent project that needs its own tabs and lifecycle | New Rex session | Check `rex session ls --json` first. If needed, use `rex session new "$label" -c "$cwd" --json -- pi` to open a separate Commander. |
+
+Keep one team's workers in the Commander's Rex session. `cowork_start` always launches there. A new Rex session does not inherit the current Commander's reports. For a fresh review, start a new worker instead of using `/new` in an assigned block.
+
 ## Start
 
-Pass a unique `role` and the first `task` to `cowork_start`. Use an absolute task file path for long briefs. Include the report instruction below.
-
-- For a reader in the Commander's checkout, omit `cwd`. The first split opens on the right. For another split, set `below` to the preceding worker's block ID.
-- For a writer, create the worktree with `wt` as described in [cowork](../SKILL.md). Pass the absolute worktree path as `cwd` to open a new tab.
+Pass a unique, descriptive `role` and the first `task` to `cowork_start`. Use an absolute task file path for long briefs. Include the report instruction below.
 
 Record the returned `session`, `block`, `assignment` (Pi session ID) and `window` when present. Start all independent members, tell the human what is running and return control. Do not keep a tool call open waiting for a worker.
 
@@ -34,6 +48,6 @@ Finish with a short result or blocker and the absolute path to any longer report
 
 ## Shell tasks and cleanup
 
-Start a slow shell task with `rex run --focus=false --keep-open --json -c "$cwd" -- <command>`. Check the returned block's `last_exit.exit_code` and output before accepting the result.
+Start a slow shell task with `rex run --focus=false --keep-open --json -c "$cwd" -- <command>`. For a live comparison, add `-b "$block" --split=below` before `--`. Check the returned block's `last_exit.exit_code` and output before accepting the result.
 
 Close only the worker block you started with `rex block close "$block"`. Remove its worktree only after preserving the result, as described in [cowork](../SKILL.md). Never stop the server.
