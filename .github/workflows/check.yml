@@ -58,3 +58,5 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@v23
       - run: nix build --no-link .#darwinConfigurations.Han-MBP.system
       - run: nix build --no-link .#darwinConfigurations.work.system
+      # Reuses the Home Manager generations from the system builds above.
+      - run: python3 -I scripts/test-zsh.py Han-MBP work
