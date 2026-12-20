@@ -1,11 +1,16 @@
 # Devcontainer base image: Ubuntu + Nix + this repo's home-manager
 # activation. Published to ghcr.io by .github/workflows/devcontainer.yml.
 
-FROM ubuntu:noble
-
 ARG USERNAME=hanlee
 ARG USER_UID=1000
 ARG USER_GID=1000
+ARG INPUT_SOURCE=local-inputs
+
+FROM ubuntu:noble AS base
+
+ARG USERNAME
+ARG USER_UID
+ARG USER_GID
 
 ENV LANG=C.UTF-8
 
@@ -54,27 +59,40 @@ ENV PATH="/home/$USERNAME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PA
 ENV NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 WORKDIR /home/$USERNAME
 
+# Local builds fetch anonymously. CI supplies the read-only job's cache as
+# a named build context so the image build never receives a GitHub token.
+FROM base AS fetch
+ARG USER_UID
+COPY --chown="$USER_UID" flake.nix flake.lock /tmp/dotfiles/
+RUN nix flake archive --to "file:///tmp/flake-inputs?compression=none" /tmp/dotfiles
+
+FROM scratch AS local-inputs
+COPY --from=fetch /tmp/flake-inputs /
+
+FROM ${INPUT_SOURCE} AS flake-inputs
+
+FROM base
+ARG USERNAME
+ARG USER_UID
+ARG USER_GID
+
 # Apply the dotfiles. Language runtimes are not pre-installed: mise's
 # auto-install hook installs each one the first time it is used, which
 # keeps the image small. The build context is this repository; the flake
 # exposes one home configuration per architecture.
 ARG TARGETARCH
 COPY --chown="$USER_UID:$USER_GID" . /tmp/dotfiles
-# Unauthenticated GitHub archive downloads of the flake inputs hit HTTP 429 on
-# shared CI runners. The token is a BuildKit secret, so no layer keeps it; local
-# builds without the secret fetch anonymously.
-RUN --mount=type=secret,id=github_token,required=false,mode=0444 \
-    if [ -s /run/secrets/github_token ]; then \
-        token="$(cat /run/secrets/github_token)" \
-        && export NIX_CONFIG="access-tokens = github.com=$token"; \
-    fi \
+# The inputs are unsigned local paths, hence --no-check-sigs. With them in the
+# store, evaluation fetches nothing from GitHub.
+RUN --mount=type=bind,from=flake-inputs,target=/tmp/flake-inputs \
+    nix copy --all --no-check-sigs --from file:///tmp/flake-inputs \
     && if [ "$TARGETARCH" = "arm64" ]; then home_config="ephemeral-aarch64"; else home_config="ephemeral"; fi \
     && nix run /tmp/dotfiles#home-manager -- switch -b backup --flake "/tmp/dotfiles#$home_config" \
     # Build-time paths that no gcroot reaches must go in this same RUN; a
     # later RUN could not shrink this layer. Optimise hardlinks the rest.
     && nix store gc \
     && nix store optimise \
-    && rm -rf /tmp/dotfiles
+    && rm -rf /tmp/dotfiles "$HOME/.cache/nix"
 
 # zsh comes from home-manager; chsh needs the path in /etc/shells.
 USER root

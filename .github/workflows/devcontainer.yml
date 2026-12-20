@@ -28,15 +28,39 @@ concurrency:
   group: devcontainer
   cancel-in-progress: true
 
-permissions:
-  contents: read
-  packages: write
+# Each job requests only the scopes it uses.
+permissions: {}
 
 env:
   IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/devcontainer
 
 jobs:
+  inputs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@v23
+      # Shared runners hit GitHub rate limits without authentication.
+      - name: Archive the locked inputs for both architectures
+        env:
+          NIX_CONFIG: access-tokens = github.com=${{ github.token }}
+        run: |
+          mkdir /tmp/flake
+          cp flake.nix flake.lock /tmp/flake/
+          nix flake archive --to 'file:///tmp/inputs?compression=none' /tmp/flake
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: flake-inputs
+          path: /tmp/inputs
+          if-no-files-found: error
+          retention-days: 1
+
   build:
+    needs: inputs
     strategy:
       fail-fast: false
       matrix:
@@ -47,15 +71,27 @@ jobs:
             # Native arm runner; QEMU builds of the Nix store take hours.
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
     # Cold builds download a multi-GB Nix closure and upload the layer cache
     # on the slower arm runner; only the cold run pays this.
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          # .dockerignore keeps .git out of the build context; no later step
+          # needs the token in the git config.
+          persist-credentials: false
 
       - name: Resolve image name
         # GHCR only accepts lowercase repository names.
         run: echo "IMAGE_NAME=${IMAGE_NAME,,}" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: flake-inputs
+          path: /tmp/inputs
 
       - uses: docker/setup-buildx-action@v4.4.1
 
@@ -71,7 +107,8 @@ jobs:
           context: .
           file: containers/devcontainer/Dockerfile
           platforms: linux/${{ matrix.arch }}
-          secrets: github_token=${{ secrets.GITHUB_TOKEN }}
+          build-contexts: ci-inputs=/tmp/inputs
+          build-args: INPUT_SOURCE=ci-inputs
           # Push by digest only; the merge job creates the final tags. Digest
           # pushes are immutable, so overlapping runs cannot race on tags.
           outputs: type=image,name=${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
@@ -97,6 +134,8 @@ jobs:
   merge:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      packages: write
     steps:
       - name: Resolve image name
         run: echo "IMAGE_NAME=${IMAGE_NAME,,}" >> "$GITHUB_ENV"
@@ -155,6 +194,8 @@ jobs:
   cleanup:
     needs: merge
     runs-on: ubuntu-latest
+    permissions:
+      packages: write
     steps:
       - uses: dataaxiom/ghcr-cleanup-action@v1.3.0
         with:
