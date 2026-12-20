@@ -89,6 +89,7 @@ nix fmt                          # format and lint Nix files (nixfmt, deadnix, s
 nix run .#darwin-rebuild         # pinned darwin-rebuild
 scripts/verify.sh [feature ...]  # run checks and keep evidence in .verify/
 scripts/test-verify.sh           # test verify.sh
+scripts/test-signing-key.sh      # test this host's signing-key activation script
 scripts/check-docs.sh            # fail on Markdown that narrates history
 scripts/test-check-docs.sh       # test check-docs.sh
 scripts/check-agent-docs.py      # fail on invalid skills, broken links, or unlinked skills

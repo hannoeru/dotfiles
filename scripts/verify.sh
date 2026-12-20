@@ -15,10 +15,12 @@ features:
   format            nix fmt -- --ci
   docs              Markdown and agent-doc checks
   pi                pnpm install, test, and typecheck in home/.pi
+  scripts           tests of verify.sh and audit-pi-context.py, and test-signing-key.sh
+                    on the activation script of this host's personal machine
   home[:<config>]   build homeConfigurations.<config> (default: ephemeral)
   darwin[:<config>] build darwinConfigurations.<config> (default: Han-MBP)
 
-Without features, it runs eval, format, docs, and pi.
+Without features, it runs eval, format, docs, pi, and scripts.
 EOF
 }
 
@@ -27,7 +29,7 @@ cd "$root" || exit 2
 
 for feature in "$@"; do
   case "$feature" in
-  eval | format | docs | pi | home | home:?* | darwin | darwin:?*) ;;
+  eval | format | docs | pi | scripts | home | home:?* | darwin | darwin:?*) ;;
   -h | --help)
     usage
     exit 0
@@ -39,7 +41,7 @@ for feature in "$@"; do
     ;;
   esac
 done
-[ "$#" -gt 0 ] || set -- eval format docs pi
+[ "$#" -gt 0 ] || set -- eval format docs pi scripts
 
 run_id="${VERIFY_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$$}"
 run_dir="$root/.verify/$run_id"
@@ -80,6 +82,10 @@ for feature in "$@"; do
   format) check format 'nix fmt -- --ci' ;;
   docs) check docs 'scripts/test-check-docs.sh && scripts/check-docs.sh && python3 -I scripts/test-check-agent-docs.py && python3 -I scripts/check-agent-docs.py' ;;
   pi) check pi 'cd home/.pi && pnpm install --frozen-lockfile && pnpm test && pnpm typecheck' ;;
+  scripts)
+    check scripts 'scripts/test-verify.sh && python3 -I scripts/test-audit-pi-context.py'
+    check scripts-signing-key 'scripts/test-signing-key.sh'
+    ;;
   home | home:*)
     config="${feature#home}"
     config="${config#:}"

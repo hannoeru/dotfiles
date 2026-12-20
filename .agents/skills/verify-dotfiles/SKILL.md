@@ -5,7 +5,7 @@ description: Verify this dotfiles repository through its Nix, Home Manager, nix-
 
 # Verify dotfiles
 
-Run `scripts/verify.sh` from the repository root and pick the features that the change touches. Run `scripts/verify.sh --help` for the list. Without arguments, it runs `eval`, `format`, `docs`, and `pi`. Add `darwin[:<config>]` or `home[:<config>]` when a machine configuration changes. Each changed machine needs its own build. A build of one configuration does not prove another.
+Run `scripts/verify.sh` from the repository root and pick the features that the change touches. Run `scripts/verify.sh --help` for the list. Without arguments, it runs the default features that `--help` lists. The `scripts` feature tests the signing-key activation script of the host's own personal machine: `Han-MBP` on a Mac and `hanlee@ubuntu` on Linux. A Mac run does not test the `hanlee@ubuntu` script. CI tests that script. Add `darwin[:<config>]` or `home[:<config>]` when a machine configuration changes. Each changed machine needs its own build. A build of one configuration does not prove another.
 
 The script exits 0 only when every feature passes and `flake.lock` did not change. It prints one line for each feature. It keeps `command.txt`, `output.log`, and `exit-code.txt` for each feature, plus `doctor.txt` and `git-status.txt`, in `.verify/<run-id>/`. Read the `output.log` of a failed feature before you change code.
 
