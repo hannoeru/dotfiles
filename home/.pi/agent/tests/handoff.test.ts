@@ -4,6 +4,7 @@ import {
 	type ExtensionAPI,
 	type ExtensionCommandContext,
 	initTheme,
+	SessionManager,
 } from "@earendil-works/pi-coding-agent";
 import { beforeEach, expect, test, vi } from "vitest";
 import handoff from "../extensions/handoff.ts";
@@ -36,15 +37,23 @@ function createExtension() {
 	return options!;
 }
 
-function createContext({ hasUI = true, hasModel = true, hasMessages = true } = {}) {
+function user(text: string) {
+	return { role: "user" as const, content: text, timestamp: 0 };
+}
+
+function session(...texts: string[]) {
+	const sessionManager = SessionManager.inMemory();
+	for (const text of texts) sessionManager.appendMessage(user(text));
+	return sessionManager;
+}
+
+function createContext({ hasUI = true, hasModel = true, sessionManager = session("hello") } = {}) {
 	const notify = vi.fn();
 	const context = {
 		hasUI,
 		model: hasModel ? {} : undefined,
 		ui: { notify },
-		sessionManager: {
-			getBranch: () => (hasMessages ? [{ type: "message", message: { role: "user", content: "hello" } }] : []),
-		},
+		sessionManager,
 	} as unknown as ExtensionCommandContext;
 	return { context, notify };
 }
@@ -77,7 +86,19 @@ test.each([
 	{
 		name: "sessions without messages",
 		args: "continue the task",
-		contextOptions: { hasMessages: false },
+		contextOptions: { sessionManager: session() },
+		message: "No conversation to hand off",
+	},
+	{
+		name: "sessions whose only message a context edit omits",
+		args: "continue the task",
+		contextOptions: {
+			sessionManager: (() => {
+				const sessionManager = session("hello");
+				sessionManager.appendContextEdit(sessionManager.getLeafId()!, null);
+				return sessionManager;
+			})(),
+		},
 		message: "No conversation to hand off",
 	},
 ])("rejects $name", async ({ args, contextOptions, message }) => {
@@ -89,7 +110,10 @@ test.each([
 	expect(notify).toHaveBeenCalledWith(message, "error");
 });
 
-function createGenerationContext(onLoader: (loader: BorderedLoader) => void = () => {}) {
+function createGenerationContext(
+	onLoader: (loader: BorderedLoader) => void = () => {},
+	sessionManager = session("hello"),
+) {
 	const notify = vi.fn();
 	const editor = vi.fn(async () => undefined);
 	const custom = (factory: (...args: unknown[]) => BorderedLoader) =>
@@ -108,10 +132,7 @@ function createGenerationContext(onLoader: (loader: BorderedLoader) => void = ()
 		model: { provider: "test" },
 		ui: { notify, editor, custom },
 		modelRegistry: { getApiKeyAndHeaders: async () => ({ ok: true, apiKey: "key" }) },
-		sessionManager: {
-			getBranch: () => [{ type: "message", message: { role: "user", content: "hello", timestamp: 0 } }],
-			getSessionFile: () => "session.jsonl",
-		},
+		sessionManager,
 	} as unknown as ExtensionCommandContext;
 	return { context, notify, editor };
 }
@@ -195,4 +216,50 @@ test("opens the editor with the generated prompt", async () => {
 
 	expect(editor).toHaveBeenCalledWith("Edit handoff prompt", "## Task");
 	expect(notify.mock.calls).toEqual([["Cancelled", "info"]]);
+});
+
+async function handoffInput(sessionManager: SessionManager) {
+	completeMock.mockResolvedValue(response("stop", "## Task"));
+	const { context } = createGenerationContext(undefined, sessionManager);
+
+	await createExtension().handler("continue the task", context);
+
+	expect(completeMock).toHaveBeenCalledTimes(1);
+	const [message] = completeMock.mock.calls[0][1].messages;
+	return (message.content as { type: "text"; text: string }[])[0].text;
+}
+
+test("sends the compaction summary, kept history, and cowork reports but not compacted history", async () => {
+	const sessionManager = session("stale request");
+	const kept = sessionManager.appendMessage(user("kept request"));
+	sessionManager.appendCompaction("compaction summary", kept, 100);
+	sessionManager.appendCustomMessageEntry("rex-cowork-report", "worker report", true);
+	const edited = sessionManager.appendMessage(user("omitted request"));
+	sessionManager.appendContextEdit(edited, null);
+	sessionManager.appendMessage(user("latest request"));
+
+	const input = await handoffInput(sessionManager);
+
+	expect(input).toContain("compaction summary");
+	expect(input).toContain("kept request");
+	expect(input).toContain("worker report");
+	expect(input).toContain("latest request");
+	expect(input).toContain("## User's Goal for New Thread\n\ncontinue the task");
+	expect(input).not.toContain("stale request");
+	expect(input).not.toContain("omitted request");
+});
+
+test("sends the current branch and its branch summary but not the abandoned branch", async () => {
+	const sessionManager = session("shared request");
+	const forkPoint = sessionManager.getLeafId()!;
+	sessionManager.appendMessage(user("abandoned request"));
+	sessionManager.branchWithSummary(forkPoint, "branch summary");
+	sessionManager.appendMessage(user("current request"));
+
+	const input = await handoffInput(sessionManager);
+
+	expect(input).toContain("shared request");
+	expect(input).toContain("branch summary");
+	expect(input).toContain("current request");
+	expect(input).not.toContain("abandoned request");
 });
