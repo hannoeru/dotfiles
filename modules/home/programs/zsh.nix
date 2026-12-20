@@ -187,6 +187,9 @@ in
           if [[ -f ~/.aliases ]]; then
             source ~/.aliases
           fi
+          if (( $+commands[eza] )); then
+            source ${./ls.zsh}
+          fi
           zsh-defer -mp source "$ZSH/plugins/kubectl/kubectl.plugin.zsh"
           zsh-defer -mp source ${abbr}/zsh-abbr.plugin.zsh
           zsh-defer -mp source ${abbr}/zsh-job-queue/zsh-job-queue.plugin.zsh
@@ -196,19 +199,6 @@ in
           unalias -as
           # url-quote-magic defines globurl on the first keystroke.
           zle -A .self-insert self-insert
-        fi
-
-        # Keep the name ls for native completion and Oh My Zsh's sudo shortcut.
-        # eza -t takes a field, so let the system ls handle all options.
-        if (( $+aliases[l] && $+commands[eza] )); then
-          (( ! $+aliases[ls] )) || unalias ls
-          function ls {
-            if [[ -n ''${(M)@:#-*} ]]; then
-              command ls "$@"
-            else
-              l "$@"
-            fi
-          }
         fi
 
         # -mp avoids rerunning prompt hooks. Autosuggestions normally starts at
