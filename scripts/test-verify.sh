@@ -69,6 +69,56 @@ expect 0 "builds a named home configuration" "$repo" home:hanlee@ubuntu darwin
 expect_file "quotes the home configuration name" "$repo/.verify/run/home-hanlee@ubuntu/command.txt" "nix build --no-link --print-out-paths '.#homeConfigurations.\"hanlee@ubuntu\".activationPackage'"
 expect_file "defaults darwin to Han-MBP" "$repo/.verify/run/darwin-Han-MBP/command.txt" "nix build --no-link --print-out-paths '.#darwinConfigurations.\"Han-MBP\".system'"
 
+# stub_scripts REPO UNAME_S UNAME_M: adds the signing-key helper, passing
+# stubs for the Python tests and test-verify.sh, and a fake uname for the host.
+stub_scripts() {
+  cp "$script_dir/test-signing-key.sh" "$1/scripts/"
+  printf '#!/bin/sh\necho test-verify ran\n' > "$1/scripts/test-verify.sh"
+  chmod +x "$1/scripts/test-verify.sh"
+  printf 'print("audit ran")\n' > "$1/scripts/test-audit-pi-context.py"
+  printf 'import sys\nprint("fixture:", open(sys.argv[1]).read())\n' > "$1/scripts/test-signing-key.py"
+  printf '#!/bin/sh\ncase "$1" in -s) echo %s;; -m) echo %s;; esac\n' "$2" "$3" > "$1/bin/uname"
+  chmod +x "$1/bin/uname"
+}
+
+# Records each call and builds the fixture as a file in the repository.
+fake_nix='echo "$*" >> nix.log
+case "$*" in
+*writeText*) echo activation-script > fixture; echo "$PWD/fixture";;
+*) echo /nix/store/x-bash;;
+esac'
+
+repo="$(setup scripts "$fake_nix")"
+stub_scripts "$repo" Darwin arm64
+expect 0 "passes the scripts feature" "$repo" scripts
+expect_file "runs the script tests" "$repo/.verify/run/scripts/output.log" "test-verify ran
+audit ran"
+expect_file "tests the built signing-key fixture" "$repo/.verify/run/scripts-signing-key/output.log" "fixture: activation-script"
+grep -q 'darwinConfigurations."Han-MBP"' "$repo/nix.log" && echo "ok   uses Han-MBP on macOS" || { echo "FAIL did not use Han-MBP on macOS" >&2; failures=$((failures + 1)); }
+
+repo="$(setup scripts-linux "$fake_nix")"
+stub_scripts "$repo" Linux aarch64
+expect 0 "passes the scripts feature on Linux" "$repo" scripts
+grep -q 'homeConfigurations."hanlee@ubuntu-aarch64"' "$repo/nix.log" && echo "ok   uses hanlee@ubuntu-aarch64 on aarch64 Linux" || { echo "FAIL did not use hanlee@ubuntu-aarch64 on aarch64 Linux" >&2; failures=$((failures + 1)); }
+
+repo="$(setup scripts-host 'exit 0')"
+stub_scripts "$repo" Darwin x86_64
+expect 1 "fails the signing-key test on a host without a fixture" "$repo" scripts
+expect_file "names the host without a fixture" "$repo/.verify/run/scripts-signing-key/output.log" "no signing-key fixture for Darwin-x86_64"
+
+repo="$(setup scripts-build 'echo "error: fixture build failed" >&2; exit 4')"
+stub_scripts "$repo" Darwin arm64
+expect 1 "fails when the fixture does not build" "$repo" scripts
+expect_file "keeps the build error and skips the signing-key test" "$repo/.verify/run/scripts-signing-key/output.log" "error: fixture build failed"
+expect_file "keeps the other script tests passing" "$repo/.verify/run/scripts/exit-code.txt" "0"
+
+repo="$(setup default "$fake_nix")"
+stub_scripts "$repo" Darwin arm64
+expect 1 "runs the default features" "$repo"
+for feature in eval format docs pi scripts scripts-signing-key; do
+  [ -f "$repo/.verify/run/$feature/exit-code.txt" ] && echo "ok   default runs $feature" || { echo "FAIL default did not run $feature" >&2; failures=$((failures + 1)); }
+done
+
 repo="$(setup lock 'case "$1" in fmt) echo changed > flake.lock;; esac')"
 expect 1 "fails when a check changes flake.lock" "$repo" format
 
