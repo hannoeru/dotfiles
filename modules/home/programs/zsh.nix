@@ -181,7 +181,9 @@ in
 
         source ${pkgs.zsh-defer}/share/zsh-defer/zsh-defer.plugin.zsh
         # Agents can start interactive zsh with a PTY. Check their markers too.
-        if [[ -t 0 && -t 1 && -z $AGENT$AI_AGENT$PI_CODING_AGENT$CLAUDECODE$CODEX_SHELL$CODEX_SANDBOX$CURSOR_AGENT$GEMINI_CLI ]]; then
+        if [[ -t 0 && -t 1 &&
+              -z $AGENT$AI_AGENT$PI_CODING_AGENT$CLAUDECODE &&
+              -z $CODEX_SHELL$CODEX_SANDBOX$CURSOR_AGENT$GEMINI_CLI ]]; then
           if [[ -f ~/.aliases ]]; then
             source ~/.aliases
           fi
@@ -196,19 +198,21 @@ in
           zle -A .self-insert self-insert
         fi
 
-        # eza -t takes a field. Leave all option parsing to the system ls.
-        if [[ $aliases[l] == 'eza '* ]]; then
-          function _human_ls {
+        # Keep the name ls for native completion and Oh My Zsh's sudo shortcut.
+        # eza -t takes a field, so let the system ls handle all options.
+        if (( $+aliases[l] && $+commands[eza] )); then
+          (( ! $+aliases[ls] )) || unalias ls
+          function ls {
             if [[ -n ''${(M)@:#-*} ]]; then
               command ls "$@"
             else
               l "$@"
             fi
           }
-          alias ls=_human_ls
         fi
 
-        # -mp avoids rerunning prompt hooks. Autosuggestions wraps widgets last.
+        # -mp avoids rerunning prompt hooks. Autosuggestions normally starts at
+        # precmd and wraps only existing widgets, so start it after the last one.
         zsh-defer -mp source ${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search/zsh-history-substring-search.zsh
         zsh-defer -mp -c "source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh && _zsh_autosuggest_start"
 
