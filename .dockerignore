@@ -1,8 +1,36 @@
-# Excluded from the image build context: none of these affect the flake
-# evaluation or the home-manager activation.
-.git
-.github
-.devcontainer
+# The image build needs only the flake and the home/ paths that modules/
+# references. Everything else stays out of the context, including local files
+# such as Karabiner backups, editor state and credentials. Add a path here when
+# a module starts to reference it.
+*
+!flake.nix
+!flake.lock
+!machines.nix
+!modules/
+!home/.aliases
+!home/.envfile
+!home/.nanorc
+!home/.nirc
+!home/.npmrc
+!home/.psqlrc
+!home/.simple-git-hooks.rc
+!home/.pi/package.json
+!home/.pi/pnpm-lock.yaml
+!home/.pi/pnpm-workspace.yaml
+!home/.pi/tsconfig.json
+!home/.pi/agent/AGENTS.md
+!home/.pi/agent/extensions/
+!home/.pi/agent/themes/
+!home/.ssh/config
+!home/.config/Code/User/settings.json
+!home/.config/cspell/user-words.txt
+!home/.config/herdr/config.toml
+!home/.config/herdr/plugins/worktrunk/
+!home/.config/rex/init.lua
+!home/.config/zsh/conf.d/
+!home/.config/zsh-abbr/user-abbreviations
+!home/skills/
 **/node_modules
-result
-.pi-subagents
+**/.DS_Store
+**/.env
+**/.env.*
