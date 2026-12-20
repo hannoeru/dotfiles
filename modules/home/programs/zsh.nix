@@ -167,17 +167,6 @@ in
           source "$ZSH/plugins/macos/macos.plugin.zsh"
         ''}
 
-        source ${pkgs.zsh-defer}/share/zsh-defer/zsh-defer.plugin.zsh
-        # -mp: these plugins change neither the prompt nor the environment, so a
-        # task does not rerun the precmd hooks (mise, direnv) and Starship.
-        # Autosuggestions wraps only the widgets that exist when it starts, and
-        # it normally starts from precmd, so it loads last and starts here.
-        zsh-defer -mp source "$ZSH/plugins/kubectl/kubectl.plugin.zsh"
-        zsh-defer -mp source ${abbr}/zsh-abbr.plugin.zsh
-        zsh-defer -mp source ${abbr}/zsh-job-queue/zsh-job-queue.plugin.zsh
-        zsh-defer -mp source ${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search/zsh-history-substring-search.zsh
-        zsh-defer -mp -c "source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh && _zsh_autosuggest_start"
-
         # not covered by programs.zsh.history
         setopt INC_APPEND_HISTORY
         setopt PUSHD_IGNORE_DUPS
@@ -190,10 +179,38 @@ in
           [ -r "$file" ] && source "$file"
         done
 
-        # Load aliases
-        if [ -f ~/.aliases ]; then
-          source ~/.aliases
+        source ${pkgs.zsh-defer}/share/zsh-defer/zsh-defer.plugin.zsh
+        # Agents can start interactive zsh with a PTY. Check their markers too.
+        if [[ -t 0 && -t 1 && -z $AGENT$AI_AGENT$PI_CODING_AGENT$CLAUDECODE$CODEX_SHELL$CODEX_SANDBOX$CURSOR_AGENT$GEMINI_CLI ]]; then
+          if [[ -f ~/.aliases ]]; then
+            source ~/.aliases
+          fi
+          zsh-defer -mp source "$ZSH/plugins/kubectl/kubectl.plugin.zsh"
+          zsh-defer -mp source ${abbr}/zsh-abbr.plugin.zsh
+          zsh-defer -mp source ${abbr}/zsh-job-queue/zsh-job-queue.plugin.zsh
+        else
+          # Oh My Zsh defines regular, global and suffix aliases.
+          unalias -a
+          unalias -as
+          # url-quote-magic defines globurl on the first keystroke.
+          zle -A .self-insert self-insert
         fi
+
+        # eza -t takes a field. Leave all option parsing to the system ls.
+        if [[ $aliases[l] == 'eza '* ]]; then
+          function _human_ls {
+            if [[ -n ''${(M)@:#-*} ]]; then
+              command ls "$@"
+            else
+              l "$@"
+            fi
+          }
+          alias ls=_human_ls
+        fi
+
+        # -mp avoids rerunning prompt hooks. Autosuggestions wraps widgets last.
+        zsh-defer -mp source ${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+        zsh-defer -mp -c "source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh && _zsh_autosuggest_start"
 
         # Deduplicate paths
         typeset -gU cdpath fpath mailpath path
