@@ -17,7 +17,7 @@ let
     "input-source-pro"
     "karabiner-elements"
     "slack"
-    "abue-ammar/tinycast/tinycast"
+    "tinycast"
     "visual-studio-code"
     "zen"
   ];
@@ -194,12 +194,6 @@ in
 
   homebrew = {
     enable = true;
-    taps = [
-      {
-        name = "abue-ammar/tinycast";
-        trusted = true;
-      }
-    ];
     onActivation = {
       autoUpdate = true;
       upgrade = false;
