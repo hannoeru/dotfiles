@@ -23,6 +23,7 @@ jobs:
       # Eval-only: catches broken flake outputs for every system without building.
       - run: nix flake check --all-systems --no-build
       - run: scripts/test-verify.sh
+      - run: scripts/test-bootstrap.sh
 
   format:
     runs-on: ubuntu-latest
