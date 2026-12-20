@@ -58,10 +58,10 @@ case "$(uname)" in
         ;;
     esac
     echo "==> Applying darwin configuration: $darwin_config"
-    # Build as the user, activate as root (same script darwin-rebuild runs).
-    toplevel="$(nix build --no-link --print-out-paths \
-      "$flake_dir#darwinConfigurations.$darwin_config.system")"
-    sudo "$toplevel/activate"
+    # --sudo builds as the user and runs only the system profile update
+    # and activation as root.
+    nix run "$flake_dir#darwin-rebuild" -- \
+      switch --sudo --flake "$flake_dir#$darwin_config"
     ;;
 
   Linux)
