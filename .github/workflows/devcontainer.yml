@@ -52,10 +52,12 @@ jobs:
           mkdir /tmp/flake
           cp flake.nix flake.lock /tmp/flake/
           nix flake archive --to 'file:///tmp/inputs?compression=none' /tmp/flake
+          # Artifact uploads omit empty directories that Nix needs on a read-only mount.
+          tar -cf /tmp/inputs.tar -C /tmp/inputs .
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: flake-inputs
-          path: /tmp/inputs
+          path: /tmp/inputs.tar
           if-no-files-found: error
           retention-days: 1
 
@@ -91,7 +93,11 @@ jobs:
       - uses: actions/download-artifact@v8.0.2
         with:
           name: flake-inputs
-          path: /tmp/inputs
+          path: /tmp
+      - name: Restore the Nix cache
+        run: |
+          mkdir /tmp/inputs
+          tar -xf /tmp/inputs.tar -C /tmp/inputs
 
       - uses: docker/setup-buildx-action@v4.4.1
 
