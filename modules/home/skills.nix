@@ -77,6 +77,7 @@ let
     "Workflow/analyze-issue" = ../../home/skills/analyze-issue;
     "Workflow/create-pr" = ../../home/skills/create-pr;
     "Workflow/deslop" = ../../home/skills/deslop;
+    "Workflow/optimize-100x" = ../../home/skills/optimize-100x;
     "Workflow/review-pr" = ../../home/skills/review-pr;
     "Workflow/wrap-up" = ../../home/skills/wrap-up;
     "Terminal/cowork" = ../../home/skills/cowork;
